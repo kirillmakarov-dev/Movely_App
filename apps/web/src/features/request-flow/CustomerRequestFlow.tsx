@@ -5,7 +5,7 @@ import PolicyConsentFields, { emptyPolicyChoice, policyPayload } from "@/compone
 import { LEGAL_DRAFT_VERSION } from "@/lib/legal-content";
 import { acceptPolicies } from "@/lib/movely-api";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { buildUpdatePayload, hydrateFromRequest, makeFormState } from "./request-form-model";
+import { addSmallMoveItem, buildUpdatePayload, hydrateFromRequest, makeFormState } from "./request-form-model";
 import { usePublishedRequestEdit } from "./usePublishedRequestEdit";
 import PublishedEditReview, { PublishedEditStatus } from "./PublishedEditReview";
 import { isEditableStatus, type PublishedEditContext } from "@/lib/published-request-api";
@@ -43,6 +43,7 @@ import {
   DATE_FLEXIBILITY_OPTIONS,
   MOVE_TYPE_OPTIONS,
   PREFERRED_TIME_OPTIONS,
+  QUICK_ITEMS,
   ROOM_OPTIONS,
   SMALL_MOVE_CATEGORIES,
   SPECIAL_ITEM_OPTIONS,
@@ -890,16 +891,25 @@ export default function CustomerRequestFlow({
   }
 
   function renderSmallMoveItems() {
+    function add(preset?: typeof QUICK_ITEMS[number]) {
+      const id = crypto.randomUUID();
+      setForm(current => ({ ...current, smallMoveItems: addSmallMoveItem(current.smallMoveItems, id, preset) }));
+    }
     return (
       <div className="space-y-4">
+        <div className="quick-items" role="group" aria-label="הוספה מהירה">
+          {QUICK_ITEMS.map(preset => <button type="button" key={preset.label} onClick={() => add(preset)}>
+            <span aria-hidden="true">+</span> {preset.label}
+          </button>)}
+        </div>
         {form.smallMoveItems.map((item, index) => (
           <div key={item.id} className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-2">
+              <div className="min-w-0 flex-1 space-y-2">
                 <p className="text-sm font-semibold text-slate-900">פריט {index + 1}</p>
                 <div className="grid gap-2 md:grid-cols-2">
                   <label className="space-y-2">
-                    {renderInputLabel("קטגוריה", "בחרו את סוג ההובלה.")}
+                    {renderInputLabel("קטגוריה")}
                     <select
                       aria-label="קטגוריה"
                       value={item.smallMoveCategory}
@@ -938,9 +948,9 @@ export default function CustomerRequestFlow({
                     />
                   </label>
                 </div>
-                <div className="grid gap-2 md:grid-cols-4">
+                <div className="max-w-32">
                   <label className="space-y-2">
-                    {renderInputLabel("כמות", "השתמשו בכפתורי ההגדלה וההפחתה.")}
+                    {renderInputLabel("כמות")}
                     <input {...fieldProps(`smallMoveItems.${item.id}.quantity`, `כמות בפריט ${index + 1}`)}
                       type="number"
                       min={1}
@@ -957,79 +967,29 @@ export default function CustomerRequestFlow({
                     />
                     {renderFieldError(`smallMoveItems.${item.id}.quantity`)}
                   </label>
-                  <label className="space-y-2">
-                    {renderInputLabel("אורך ס\"מ", "מידות אופציונליות.")}
-                    <input {...fieldProps(`smallMoveItems.${item.id}.lengthCm`, `אורך ס"מ בפריט ${index + 1}`)}
-                      type="number"
-                      min={0}
-                      value={item.lengthCm}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          smallMoveItems: current.smallMoveItems.map((row) =>
-                            row.id === item.id ? { ...row, lengthCm: event.target.value } : row,
-                          ),
-                        }))
-                      }
-                      className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
-                    />
-                    {renderFieldError(`smallMoveItems.${item.id}.lengthCm`)}
-                  </label>
-                  <label className="space-y-2">
-                    {renderInputLabel("רוחב ס\"מ", "מידות אופציונליות.")}
-                    <input {...fieldProps(`smallMoveItems.${item.id}.widthCm`, `רוחב ס"מ בפריט ${index + 1}`)}
-                      type="number"
-                      min={0}
-                      value={item.widthCm}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          smallMoveItems: current.smallMoveItems.map((row) =>
-                            row.id === item.id ? { ...row, widthCm: event.target.value } : row,
-                          ),
-                        }))
-                      }
-                      className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
-                    />
-                    {renderFieldError(`smallMoveItems.${item.id}.widthCm`)}
-                  </label>
-                  <label className="space-y-2">
-                    {renderInputLabel("גובה ס\"מ / ק\"ג", "מידות או משקל אופציונליים.")}
-                    <input {...fieldProps(`smallMoveItems.${item.id}.heightCm`, `גובה ס"מ בפריט ${index + 1}`)}
-                      type="number"
-                      min={0}
-                      value={item.heightCm}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          smallMoveItems: current.smallMoveItems.map((row) =>
-                            row.id === item.id ? { ...row, heightCm: event.target.value } : row,
-                          ),
-                        }))
-                      }
-                      className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
-                    />
-                    {renderFieldError(`smallMoveItems.${item.id}.heightCm`)}
-                  </label>
                 </div>
-                <label className="space-y-2">
-                  {renderInputLabel("משקל משוער ק\"ג", "אופציונלי אם המוביל צריך עוד פרטי תכנון.")}
-                  <input {...fieldProps(`smallMoveItems.${item.id}.approximateWeightKg`, `משקל משוער ק"ג בפריט ${index + 1}`)}
-                    type="number"
-                    min={0}
-                    value={item.approximateWeightKg}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        smallMoveItems: current.smallMoveItems.map((row) =>
-                          row.id === item.id ? { ...row, approximateWeightKg: event.target.value } : row,
-                        ),
-                      }))
-                    }
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
-                  />
-                  {renderFieldError(`smallMoveItems.${item.id}.approximateWeightKg`)}
-                </label>
+                <details className="small-item-measures">
+                  <summary>מידות ומשקל (רשות)</summary>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {([
+                      ["lengthCm", 'אורך ס"מ'], ["widthCm", 'רוחב ס"מ'],
+                      ["heightCm", 'גובה ס"מ'], ["approximateWeightKg", 'משקל משוער ק"ג'],
+                    ] as const).map(([key, label]) => {
+                      const field = `smallMoveItems.${item.id}.${key}`;
+                      return <label key={key} className="space-y-2">
+                        {renderInputLabel(label)}
+                        <input {...fieldProps(field, `${label} · ${index + 1}`)} type="number" min={0} step="any"
+                          value={item[key]} onChange={event => {
+                            const value = event.target.value;
+                            setForm(current => ({ ...current, smallMoveItems: current.smallMoveItems.map(row =>
+                              row.id === item.id ? { ...row, [key]: value } : row) }));
+                          }}
+                          className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base focus:border-slate-900" />
+                        {renderFieldError(field)}
+                      </label>;
+                    })}
+                  </div>
+                </details>
               </div>
               <button
                 type="button"
@@ -1050,25 +1010,7 @@ export default function CustomerRequestFlow({
         {renderFieldError("smallMoveItems")}
         <button {...fieldProps("smallMoveItems")}
           type="button"
-          onClick={() =>
-            setForm((current) => ({
-              ...current,
-              smallMoveItems: [
-                ...current.smallMoveItems,
-                {
-                  id: crypto.randomUUID(),
-                  smallMoveCategory: "Furniture",
-                  name: "",
-                  description: "",
-                  quantity: 1,
-                  lengthCm: "",
-                  widthCm: "",
-                  heightCm: "",
-                  approximateWeightKg: "",
-                },
-              ],
-            }))
-          }
+          onClick={() => add()}
           className="rounded-full border border-dashed border-slate-300 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
         >
           הוסיפו פריט נוסף
@@ -1985,29 +1927,6 @@ export default function CustomerRequestFlow({
               <fieldset disabled={workflowBusy || editLocked} className="min-w-0">{renderStepBody()}</fieldset>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-sky-800">
-              <Link href="/help" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">צריכים עזרה? (לשונית חדשה)</Link>
-              <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">איך נשמרים הפרטים? (לשונית חדשה)</Link>
-            </div>
-
-            {!publishedMode && !user && !isBootstrapping && !publishState && (
-              <div className="draft-preference mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <label className="flex min-h-12 cursor-pointer items-start gap-3">
-                  <input type="checkbox" checked={rememberDraft} className="mt-1 h-5 w-5 shrink-0 accent-sky-800"
-                    onChange={(event) => {
-                      const enabled = event.target.checked;
-                      setRememberDraft(enabled);
-                      setDraftSaveFailed(enabled && !saveLocalDraft(form, stepIndex));
-                      if (!enabled) clearLocalDraft();
-                    }} />
-                  <span><strong>לשמור טיוטה בכרטיסייה הזאת</strong><span className="mt-1 block text-sm leading-6 text-slate-600">כתובות והערות יישמרו עד 24 שעות מהעדכון האחרון, ללא תמונות או קודי אימות. לא מומלץ במחשב משותף.</span></span>
-                </label>
-                <p role="status" className={`mt-2 text-sm leading-6 ${draftSaveFailed ? "text-red-800" : "text-slate-600"}`}>
-                  {draftSaveFailed ? "הדפדפן לא מאפשר לשמור. אל תסגרו את העמוד לפני שמירה בחשבון." : rememberDraft ? "שמירת טיוטה מופעלת. ביטול הסימון מוחק את העותק מהדפדפן." : "הפרטים נשארים בעמוד בלבד ועלולים להימחק ברענון או בסגירה."}
-                </p>
-              </div>
-            )}
-
             <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <button
                 type="button"
@@ -2044,6 +1963,28 @@ export default function CustomerRequestFlow({
                 <span className="max-w-sm text-sm text-slate-500 sm:text-right" aria-live="polite">{publishedMode ? publishedEdit.busy ? "אל תסגרו את העמוד עד לקבלת אישור." : "השינויים נשארים בעמוד עד לשמירה הסופית." : statusText}</span>
               </div>
             </div>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-sky-800">
+              <Link href="/help" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">צריכים עזרה? (לשונית חדשה)</Link>
+              <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">איך נשמרים הפרטים? (לשונית חדשה)</Link>
+            </div>
+
+            {!publishedMode && !user && !isBootstrapping && !publishState && (
+              <div className="draft-preference mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <label className="flex min-h-12 cursor-pointer items-start gap-3">
+                  <input type="checkbox" checked={rememberDraft} className="mt-1 h-5 w-5 shrink-0 accent-sky-800"
+                    onChange={(event) => {
+                      const enabled = event.target.checked;
+                      setRememberDraft(enabled);
+                      setDraftSaveFailed(enabled && !saveLocalDraft(form, stepIndex));
+                      if (!enabled) clearLocalDraft();
+                    }} />
+                  <span><strong>לשמור טיוטה בכרטיסייה הזאת</strong><span className="mt-1 block text-sm leading-6 text-slate-600">כתובות והערות יישמרו עד 24 שעות מהעדכון האחרון, ללא תמונות או קודי אימות. לא מומלץ במחשב משותף.</span></span>
+                </label>
+                <p role="status" className={`mt-2 text-sm leading-6 ${draftSaveFailed ? "text-red-800" : "text-slate-600"}`}>
+                  {draftSaveFailed ? "הדפדפן לא מאפשר לשמור. אל תסגרו את העמוד לפני שמירה בחשבון." : rememberDraft ? "שמירת טיוטה מופעלת. ביטול הסימון מוחק את העותק מהדפדפן." : "הפרטים נשארים בעמוד בלבד ועלולים להימחק ברענון או בסגירה."}
+                </p>
+              </div>
+            )}
           </div>
 
           {initialRequestId === null ? <section

@@ -101,6 +101,13 @@ export const SMALL_MOVE_CATEGORIES: Array<{ value: SmallMoveItemCategory; label:
   { value: "Other", label: "אחר" },
 ];
 
+export const QUICK_ITEMS: { category: SmallMoveItemCategory; label: string }[] = [
+  { category: "Furniture", label: "ספה" },
+  { category: "Appliance", label: "מקרר" },
+  { category: "Appliance", label: "מכונת כביסה" },
+  { category: "Boxes", label: "ארגזים" },
+];
+
 export const SMALL_MOVE_ITEM_KIND: MoveItemKind = "SmallMoveItem";
 export const APARTMENT_INVENTORY_KIND: MoveItemKind = "ApartmentInventory";
 export const SPECIAL_ITEM_KIND: MoveItemKind = "SpecialItem";

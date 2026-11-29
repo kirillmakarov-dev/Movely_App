@@ -41,6 +41,21 @@ export function makeFormState(): FormState {
 }
 
 
+export function addSmallMoveItem(
+  items: FormState["smallMoveItems"],
+  id: string,
+  preset?: { category: FormState["smallMoveItems"][number]["smallMoveCategory"]; label: string },
+): FormState["smallMoveItems"] {
+  const existing = preset && items.find(item =>
+    item.smallMoveCategory === preset.category && item.name === preset.label && !item.description &&
+    !item.lengthCm && !item.widthCm && !item.heightCm && !item.approximateWeightKg && item.quantity > 0);
+  if (existing) return items.map(item => item === existing ? { ...item, quantity: item.quantity + 1 } : item);
+  return [...items, {
+    id, smallMoveCategory: preset?.category ?? "Furniture", name: preset?.label ?? "", description: "",
+    quantity: 1, lengthCm: "", widthCm: "", heightCm: "", approximateWeightKg: "",
+  }];
+}
+
 function parseOptionalNumber(value: string) {
   if (!value.trim()) {
     return null;

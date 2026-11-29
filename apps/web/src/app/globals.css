@@ -348,3 +348,8 @@ button:disabled { cursor: not-allowed; }
 .survey-caption { font-weight: 400; }.survey-caption a { text-decoration: underline; }
 .first-visit :focus-visible { outline: 3px solid #285bc3; outline-offset: 2px; }
 @media (max-width: 34rem) { .first-visit-inner { column-gap: .4rem; } .first-visit-inner > span:first-child { flex: 1 1 9rem; } }
+
+.quick-items { display: flex; flex-wrap: wrap; gap: .5rem; }
+.quick-items button { display: inline-flex; align-items: center; gap: .4rem; min-height: 46px; padding: .45rem .9rem; color: var(--primary, #075985); font-weight: 650; background: #f1f7fa; border: 1px solid #c6d8e1; border-radius: .75rem; cursor: pointer; }
+.quick-items button:hover { background: #e5f1f7; }
+.small-item-measures > summary { min-height: 46px; padding-block: .65rem; font-weight: 600; cursor: pointer; }

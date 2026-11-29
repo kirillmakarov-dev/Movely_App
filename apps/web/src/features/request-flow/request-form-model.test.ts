@@ -1,5 +1,5 @@
 import type { MoveItemDto, MoveRequestResponse, MoveRequestType, UpdateMoveRequestRequest } from "@/lib/movely-api";
-import { buildUpdatePayload, hydrateFromRequest, makeFormState, makeLocation } from "./request-form-model";
+import { addSmallMoveItem, buildUpdatePayload, hydrateFromRequest, makeFormState, makeLocation } from "./request-form-model";
 import { validateRequest } from "./request-validation";
 
 function savedRequest(requestType: MoveRequestType) {
@@ -118,4 +118,16 @@ test("the current content version supplies the request type, and incomplete cont
   form.smallMoveItems = [];
   form.moveDate = "";
   expect(validateRequest(form, true, "2026-10-29").map((issue) => issue.field)).toEqual(["smallMoveItems", "moveDate"]);
+});
+
+
+test("quick picks count repeated identical items but preserve individually measured pieces", () => {
+  const sofa = { category: "Furniture" as const, label: "Sofa" };
+  const first = addSmallMoveItem([], "a", sofa);
+  expect(addSmallMoveItem(first, "b", sofa)).toMatchObject([{ id: "a", quantity: 2 }]);
+  const measured = [{ ...first[0], lengthCm: "190" }];
+  expect(addSmallMoveItem(measured, "b", sofa)).toMatchObject([
+    { id: "a", quantity: 1, lengthCm: "190" }, { id: "b", quantity: 1, lengthCm: "" },
+  ]);
+  expect(addSmallMoveItem(first, "custom")[1].name).toBe("");
 });
