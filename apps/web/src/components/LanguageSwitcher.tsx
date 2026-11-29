@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import type { Locale } from "@/lib/locale";
+import { languageHref } from "@/lib/locale-routing";
+export { languageHref } from "@/lib/locale-routing";
 
 const languages: { locale: Locale; label: string }[] = [
   { locale: "he", label: "עברית" },
@@ -16,11 +18,6 @@ function subscribe(update: () => void) {
   window.addEventListener("hashchange", update);
   window.addEventListener("popstate", update);
   return () => { window.removeEventListener("hashchange", update); window.removeEventListener("popstate", update); };
-}
-export function languageHref(path: string, locale: Locale) {
-  const unprefixed = path.replace(/^\/(en|ru)(?=\/|\?|#|$)/, "") || "/";
-  const normalized = unprefixed.startsWith("/") ? unprefixed : `/${unprefixed}`;
-  return locale === "he" ? normalized : `/${locale}${normalized === "/" ? "" : normalized}`;
 }
 export default function LanguageSwitcher(props: { currentLocale?: Locale; currentPath?: string } = {}) {
   const context = useContext(LanguageContext);

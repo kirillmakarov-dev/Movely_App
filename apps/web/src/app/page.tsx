@@ -39,7 +39,7 @@ export default function HomePage() {
             </div>
             <figure className="hero-figure">
               <div className="hero-image-wrap">
-                <Image src="/images/moving-day.webp" alt="המחשה של שני מובילים הנושאים ארגז בדירה מוארת, לצד ספה ועציצים" fill sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 75vw, 560px" preload className="hero-image" />
+                <Image src="/images/moving-day.webp" alt="המחשה של שני מובילים הנושאים ארגז בדירה מוארת, לצד ספה ועציצים" fill sizes="(max-width: 799px) calc(100vw - 32px), (max-width: 1230px) 46vw, 560px" preload className="hero-image" />
               </div>
               <figcaption>תמונת המחשה שנוצרה באמצעות בינה מלאכותית.</figcaption>
             </figure>

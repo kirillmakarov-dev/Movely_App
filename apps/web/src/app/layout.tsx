@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import LanguageSwitcher, { LanguageProvider } from "@/components/LanguageSwitcher";
 import type { Locale } from "@/lib/locale";
+import { languageHref } from "@/lib/locale-routing";
 
 const metadataCopy = {
   he: { title: "Movely - הובלות בראש שקט", description: "הכינו בקשת הובלה בישראל לדירה שלמה או לפריטים בודדים.", image: "Movely, שירות לתכנון הובלה" },
@@ -17,7 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
   const protocol = headerList.get("x-forwarded-proto") ?? "http";
   const baseUrl = host ? `${protocol}://${host}` : "http://localhost:3000";
-  const copy = metadataCopy[requestLocale(headerList.get("x-movely-locale"))];
+  const locale = requestLocale(headerList.get("x-movely-locale"));
+  const copy = metadataCopy[locale];
+  const path = languageHref((headerList.get("x-movely-path") ?? "/").split("?")[0], "he");
+  const publicPage = ["/", "/for-movers", "/help", "/accessibility", "/terms", "/privacy"].includes(path);
 
   return {
     metadataBase: new URL(baseUrl),
@@ -26,14 +30,21 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | Movely",
     },
     description: copy.description,
+    alternates: publicPage ? {
+      canonical: languageHref(path, locale),
+      languages: { he: path, en: languageHref(path, "en"), ru: languageHref(path, "ru"), "x-default": path },
+    } : undefined,
     openGraph: {
+      type: "website",
+      siteName: "Movely",
+      locale: `${locale}_IL`,
       title: copy.title,
       description: copy.description,
       images: [
         {
           url: "/og.png",
-          width: 1731,
-          height: 909,
+          width: 1200,
+          height: 630,
           alt: copy.image,
         },
       ],

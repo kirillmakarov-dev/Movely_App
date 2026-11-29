@@ -41,19 +41,8 @@ export default function AuthPage() {
   return <>
     <SiteHeader />
     <main id="main-content" className="site-container py-8 sm:py-16">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[.85fr_1.15fr]">
-        <section className="min-w-0 bg-sky-50 p-6 sm:p-10">
-          <p className="eyebrow text-sky-800">חשבון Movely</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">כניסה והרשמה</h1>
-          <p className="mt-4 text-base leading-7 text-slate-700">החשבון מאפשר לשמור טיוטות, לנהל בקשות ולהקים פרופיל עסקי. לפני פרסום בקשה או פעילות עסקית מאמתים גם את הטלפון.</p>
-          <p className="mt-4 text-base leading-7 text-slate-700">אפשר לעיין בתנאי השימוש ובמדיניות הפרטיות לפני הכניסה. להרשמה נדרשים חשבון Google ושני אישורים נפרדים. אימות הטלפון מתבצע לפני פרסום בקשה.</p>
-          <Link href="/request/new" className="mt-5 inline-flex min-h-12 items-center font-semibold text-sky-800 underline">הכנת בקשה בלי להתחבר</Link>
-          <nav className="mt-6 grid gap-2 border-t border-sky-200 pt-4" aria-label="עזרה">
-            <Link href="/terms" className="nav-link">תנאי שימוש</Link>
-            <Link href="/privacy" className="nav-link">מדיניות פרטיות</Link>
-            <Link href="/help#account-recovery" className="nav-link">עזרה בגישה לחשבון</Link>
-          </nav>
-        </section>
+      <h1 className="mx-auto mb-5 max-w-5xl text-3xl font-bold tracking-tight sm:text-4xl">חשבון Movely</h1>
+      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[1.2fr_.8fr]">
         <section className="min-w-0 space-y-6 p-5 sm:p-10" aria-label="כניסה לחשבון">
           {checking ? <p role="status">בודקים אם אתם מחוברים…</p> : user ? <>
             <div>
@@ -85,6 +74,15 @@ export default function AuthPage() {
             setSessionCheckFailed(false); setChecking(true); setStatus(""); setSessionAttempt((attempt) => attempt + 1);
           }}>בדיקת החיבור מחדש</button>}
         </section>
+        <aside className="min-w-0 bg-sky-50 p-5 sm:p-8">
+          <p className="mt-0 text-base leading-7 text-slate-700">אפשר לעיין בתנאי השימוש ובמדיניות הפרטיות לפני הכניסה. להרשמה נדרשים חשבון Google ושני אישורים נפרדים. אימות הטלפון מתבצע לפני פרסום בקשה.</p>
+          <Link href="/request/new" className="mt-5 inline-flex min-h-12 items-center font-semibold text-sky-800 underline">הכנת בקשה בלי להתחבר</Link>
+          <nav className="mt-4 flex flex-wrap gap-x-5 border-t border-sky-200 pt-2" aria-label="עזרה">
+            <Link href="/terms" className="nav-link">תנאי שימוש</Link>
+            <Link href="/privacy" className="nav-link">מדיניות פרטיות</Link>
+            <Link href="/help#account-recovery" className="nav-link">עזרה בגישה לחשבון</Link>
+          </nav>
+        </aside>
       </div>
     </main>
   </>;

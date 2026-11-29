@@ -36,6 +36,8 @@ test.each([
   ["/ru/account/requests/abc?view=full#details", "en", "/en/account/requests/abc?view=full#details"],
   ["/en/request/new", "he", "/request/new"],
   ["/ru", "he", "/"],
+  ["/ru?view=compact#move-types", "en", "/en?view=compact#move-types"],
+  ["/#how-it-works", "ru", "/ru#how-it-works"],
 ] as const)("language switch keeps the destination %s", (url, locale, expected) => expect(languageHref(url, locale)).toBe(expected));
 
 test("language switch warns before discarding edited text and can be cancelled", () => {
