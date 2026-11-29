@@ -26,11 +26,11 @@ Movely should:
 
 ### Customer
 
-Creates a moving request, confirms an account before publishing, manages the request after publishing, and may review premium offers.
+Creates a moving request, confirms an account before publishing, manages the request after publishing, and may review proposals from movers who purchased access to that request.
 
 ### Mover
 
-A moving company or independent transportation provider. Registers before using business functionality, browses the marketplace, and may purchase leads or send premium offers.
+A moving company or independent transportation provider. Registers before using business functionality, browses the marketplace after verification and must pay for the selected lead before sending the customer a proposal.
 
 ### Admin
 
@@ -365,7 +365,7 @@ The system must support per-request configurable lead pricing.
 
 Each `MoveRequest` stores its own `LeadPrice`, and each `LeadPurchase` stores the actual `PricePaid` as a snapshot.
 
-Expected early examples are approximately ₪5–₪10, but the exact price must not be hard-coded.
+The amount and payment method await the product owner’s decision. Development pricing defaults are not an approved tariff. Keep checkout and offer delivery unavailable until the commercial flow is ready.
 
 Admin must eventually be able to configure lead pricing.
 
@@ -430,7 +430,7 @@ When purchases reach the maximum:
 
 - `LeadSalesStatus = SoldOut`
 - no additional mover may buy the lead
-- no new Premium mover may submit a new offer
+- the buyer taking the final slot can still send an offer while the request is active
 - existing purchases remain valid
 - existing Premium offers and interactions remain visible
 
@@ -438,15 +438,7 @@ When purchases reach the maximum:
 
 Movely will eventually offer a Premium subscription for movers.
 
-Premium advantage:
-
-- a Premium mover can submit an offer before purchasing lead/contact information
-- the Premium mover still cannot see customer contact details
-- the Premium mover may also purchase the lead immediately without sending an offer
-
-Premium status does not provide free customer contact data.
-
-The primary Premium advantage is the ability to test customer interest before buying the lead.
+The same paid-lead requirement applies to every plan. Premium may add tools for preparing structured quotes after purchase. A subscription, wallet balance or customer interest alone grants no right to contact the customer.
 
 ## 18. Premium offer data
 
@@ -472,7 +464,7 @@ After publishing a request, the customer should see:
 - date
 - request status
 - number of views
-- premium offers received
+- proposals received from paid buyers
 
 The customer can:
 
@@ -513,23 +505,15 @@ If the customer selects “Not suitable,” the offer becomes rejected for that 
 
 ## 21. Regular mover flow
 
-Regular movers cannot submit an offer before buying the lead.
+A registered, verified mover must hold a confirmed purchase for this request.
 
 Flow:
 
-Marketplace → Request Details → Buy Lead → Contact unlocked → negotiate with customer directly
+Register as a mover → business verification → choose request → pay for that lead → send the customer a proposal.
 
 ## 22. Premium mover flow
 
-Premium movers may use either of these flows:
-
-### Flow A
-
-Marketplace → Request Details → Send Premium Offer → Customer clicks "I'm interested" → Mover may Buy Lead → Contact unlocked
-
-### Flow B
-
-Marketplace → Request Details → Buy Lead directly → Contact unlocked
+Verified Premium mover → choose an active request → pay for this lead → submit a structured offer → customer reviews it. The server checks the confirmed purchase for this business and this request on submission.
 
 ## 23. Wallet model
 

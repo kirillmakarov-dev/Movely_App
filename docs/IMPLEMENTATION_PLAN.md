@@ -421,6 +421,7 @@ Tests required:
 - duplicate-purchase tests
 - insufficient-balance rollback tests
 - protected-contact access tests
+- confirm the amount and payment method with the product owner before enabling checkout
 
 Definition of Done:
 
@@ -457,7 +458,7 @@ Database tasks:
 
 Security tasks:
 
-- enforce Premium verified mover-only access
+- authorize sending any proposal against the verified business and a confirmed purchase of the exact active request; additionally check Premium only for Premium-specific tools
 - enforce rejected/blocked mover restrictions
 
 Tests required:
@@ -468,7 +469,7 @@ Tests required:
 
 Definition of Done:
 
-- Premium movers can participate without exposing protected contact data
+- a paid buyer can send a proposal, including after taking the final slot; anonymous, unverified, unpaid, wrong-business and wrong-request attempts cannot deliver a message
 
 What should NOT be implemented yet:
 

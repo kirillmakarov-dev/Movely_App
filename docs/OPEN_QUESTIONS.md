@@ -177,7 +177,9 @@ This file now contains only decisions that can safely wait until UI implementati
 - Risks/tradeoffs: Booking requires more legal, payment, and support complexity.
 - Affected areas: payments roadmap, booking flow, admin finance, future contract states.
 
-### D-048 — Dynamic lead pricing strategy
+### D-048 — Lead price and payment method
+
+- Awaiting the product owner: agree the initial amount and how the mover pays for each lead before enabling purchases or sending offers. Development examples are not release prices.
 
 - Question: How should lead prices change over time, by category, demand, or request quality?
 - Why this matters: It can materially alter revenue mechanics but is not required for the first architecture pass.

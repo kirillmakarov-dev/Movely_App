@@ -10,7 +10,7 @@
 ## D-003 — Sold out after maximum lead buyers
 
 - Status: Accepted
-- Decision: The default maximum number of lead buyers per request is 3, the value is configurable, and sold out blocks additional purchases and new Premium offers while the request may remain Active.
+- Decision: The default maximum number of lead buyers per request is 3, the value is configurable, and sold out blocks additional purchases and new Premium offers while the request may remain Active. The offer restriction was superseded on 2026-11-29.
 - Rationale: Capacity needs to be enforced without closing the whole request prematurely.
 - Affected areas: lead purchase logic, marketplace cards, request details page, Premium offer flow.
 
@@ -161,9 +161,16 @@
 - Rationale: The lead purchase bought contact access, not a guaranteed booking outcome.
 - Affected areas: request lifecycle, notifications, lead purchase records, contact access, refund policy, customer dashboard.
 
-## Monetization V1 — Accepted
+## Monetization V1 — Original decision
 
-- Status: Accepted
+- Status: Pre-purchase offer exception superseded by the 2026-11-29 decision below.
 - Decision: MVP monetization is lead purchases plus Premium mover subscription. There is no commission from the transportation transaction in MVP. Premium does not provide free contact data; it mainly allows movers to test customer interest before buying the lead.
 - Rationale: This keeps the initial business model focused and legible.
 - Affected areas: monetization strategy, premium subscription, lead purchase flow, product positioning.
+
+## 2026-11-29 — Mover pays for the lead before approaching the customer
+
+- Status: Accepted. Supersedes earlier pre-purchase offer exceptions, including Premium.
+- The customer prepares and publishes a request. A registered, verified mover selects it, pays for access and can then initiate a proposal. Authorization is specific to the paying business and request.
+- Reaching the sales cap prevents additional purchases. It preserves the last buyer’s ability to send under the same active-request, rejection and blocking rules as earlier buyers.
+- The fee and payment method will be agreed separately. Until then checkout and offer delivery stay closed.

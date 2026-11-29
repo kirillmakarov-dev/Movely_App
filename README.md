@@ -1,6 +1,6 @@
 # Movely
 
-Movely is a responsive moving-services marketplace for Israel. The product connects customers who need a move with verified moving companies that can buy qualified leads and submit Premium offers.
+Movely is a responsive moving-services marketplace for Israel. The product connects customers who need a move with verified moving companies that purchase access to an individual request before sending the customer a proposal. Checkout and proposal delivery are planned.
 
 The repository currently contains the approved product and architecture documentation, the phased implementation plan, and the Phase 0-2 application foundation.
 

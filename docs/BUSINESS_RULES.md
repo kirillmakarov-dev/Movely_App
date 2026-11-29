@@ -31,7 +31,7 @@ This file reflects accepted product decisions only.
 - Default maximum lead buyers per request is 3
 - The limit must be configurable
 - When the limit is reached, `LeadSalesStatus = SoldOut`
-- Sold out blocks additional lead purchases and new Premium offers
+- Sold out closes sales to new buyers. A verified buyer of any slot, including the last one, may send a proposal while the request is active and the mover remains eligible.
 - Existing purchases and existing Premium interactions remain valid
 - A mover may purchase a specific `MoveRequest` at most once
 - The backend must enforce the purchase limit atomically
@@ -68,6 +68,7 @@ The operation must be all-or-nothing.
 - Each `LeadPurchase` stores `PricePaid` as a snapshot
 - Admin must eventually be able to override/configure pricing
 - Price history should remain auditable
+- The product owner will agree the amount and payment method before enabling checkout or contact.
 
 ## Premium offers
 
@@ -139,7 +140,7 @@ The operation must be all-or-nothing.
 - MVP monetization is lead purchases plus Premium mover subscription
 - There is no commission from the transportation transaction in MVP
 - Premium subscription does not provide free customer contact data
-- The Premium advantage is the ability to test customer interest by sending an offer before buying the lead
+- Any mover initiating a proposal or message must own a registered, verified business with a server-confirmed paid purchase of that specific request. Premium, a funded wallet and purchase of another lead do not grant that right.
 
 ## Reviews
 

@@ -95,9 +95,9 @@ Authorization must be checked on the backend for every sensitive action.
 - sold-out requests remain visible but not purchasable
 - rejected or blocked movers must not be able to buy or offer on that request
 
-### Premium offers
+### Customer proposals and messages
 
-- only a verified Premium mover may send pre-purchase offers
+- Require current mover verification and a confirmed paid purchase belonging to the authenticated business and the exact request before initiating any proposal or message. Apply this to every plan.
 - only the request owner customer may mark interest or reject a mover
 - `Not suitable` creates a rejected-by-customer state for that mover/request pair
 
@@ -177,7 +177,7 @@ Mover must have a valid purchase-generated `ContactAccess`.
 
 ### Send Premium offer
 
-Mover must be verified, Premium-active, and not rejected or blocked for that request.
+For the Premium composer, also require an active Premium plan. Every submission requires a verified business, its own confirmed purchase for the active request and no rejection or block.
 
 ### Reject or express interest
 

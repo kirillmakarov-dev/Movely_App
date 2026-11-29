@@ -213,7 +213,7 @@ Examples:
 - mover may see only marketplace-safe fields before purchase
 - mover with valid ContactAccess may see protected contact data
 - rejected or blocked mover cannot buy the request or send another offer for it
-- only verified Premium mover may send pre-purchase offers
+- the server must authorize every initial proposal against the verified business and its confirmed purchase of that active request, including Premium proposals
 
 ## 10. Payment and wallet boundary
 

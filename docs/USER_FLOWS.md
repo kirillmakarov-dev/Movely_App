@@ -89,7 +89,7 @@ Customer receives offer → opens offer card → reviews included services and p
 
 - Selecting “I'm interested” notifies the mover
 - The action is a soft signal only
-- The mover still does not receive contact details until lead purchase
+- Only a mover who already paid for this request may initiate a proposal. A customer response changes no purchase rights.
 - The customer should be able to compare offers, not just react to one
 - Choosing “Not suitable” rejects that mover for the request and prevents further activity for that mover on that request
 
@@ -97,7 +97,7 @@ Customer receives offer → opens offer card → reviews included services and p
 
 ### Flow
 
-Mover signs in → opens marketplace → filters requests → opens request details → buys lead → contact unlocks
+Register a mover business → complete verification → browse safe request details → purchase the selected lead → send the customer a proposal
 
 ### Notes
 
@@ -109,19 +109,15 @@ Mover signs in → opens marketplace → filters requests → opens request deta
 
 ## 8. Premium mover offer flow
 
-### Flow A
+### Flow
 
-Mover signs in → opens marketplace → opens request details → sends offer → customer becomes interested → mover buys lead → contact unlocks
-
-### Flow B
-
-Mover signs in → opens request details → buys lead directly → contact unlocks
+Verified Premium mover selects request → pays for this lead → sends structured offer → customer reviews it.
 
 ### Notes
 
-- The offer form must include more than price
-- Premium status changes what the mover can do before purchase, not what contact data they can see
-- Only one active offer is allowed per mover per request
+- Check the paid purchase for this business and request on the server when sending.
+- The offer form must include more than price.
+- Only one active offer is allowed per mover per request.
 
 ## 9. Lead purchase and contact access
 
@@ -146,7 +142,7 @@ Mover purchases lead → buyer count increases → request remains available unt
 ### Notes
 
 - Sold out is a separate lead-sales state
-- Existing purchases remain valid
+- Existing purchases remain valid, including the purchase of the final slot. These movers may send their proposal while the request is active.
 - Existing premium offers remain visible
 - The request itself may still be Active
 - Sold out does not automatically revoke previously granted contact access

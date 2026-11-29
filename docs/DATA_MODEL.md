@@ -433,7 +433,7 @@ Offer aggregate for a mover business on a specific move request.
 ### Constraints
 
 - Unique `(MoveRequestId, BusinessId)`
-- Only verified Premium businesses may create one
+- A verified Premium business may create one only against its confirmed paid purchase for the same business and request. Record the purchase reference with the offer.
 
 ### Sensitive data
 

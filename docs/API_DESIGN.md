@@ -208,20 +208,22 @@ Cards contain request ID/type, canonical pickup/destination locality objects or 
 
 Detail adds structured floor/elevator/parking fields, schedule enums, typed inventory quantities/dimensions/weight and service flags. It excludes owner ID/name, phone, email, exact addresses, raw city text, item names/descriptions, customer/access comments, photos, object keys, filenames and URLs. Metadata is generic and marked noindex. There is no purchase/contact endpoint or button in this read-only stage; later purchase operations must bind to the reviewed immutable version and enforce recipient limits atomically.
 
-## 6. Premium offers
+## 6. Premium offers (planned)
+
+Every path that delivers a proposal to a customer must require a verified mover and a confirmed paid lead purchase for that business and that request. The current catalog is read-only.
 
 ### POST `/api/v1/move-requests/{requestId}/offers`
 
 - Role: Authenticated Premium verified mover
 - Purpose: Create or update current premium offer
-- Validation: mover verified, active premium subscription, request available for new offers, mover not rejected/blocked, one active offer per mover/request, offer includes required fields
+- Validation: mover verified, active premium subscription for Premium tools, confirmed purchase for the authenticated business and this active request, mover not rejected/blocked, one active offer per mover/request, offer includes required fields
 - Response: offer summary
 
 ### PATCH `/api/v1/offers/{offerId}`
 
 - Role: Authenticated Premium verified mover
 - Purpose: Edit current premium offer
-- Validation: ownership, offer not withdrawn, request version compatibility rules
+- Validation: ownership, current verification and matching paid purchase, active request, no rejection or block, offer not withdrawn, request version compatibility rules
 - Response: updated offer summary or stale-state result
 
 ### POST `/api/v1/offers/{offerId}/withdraw`
