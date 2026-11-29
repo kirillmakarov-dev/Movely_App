@@ -22,7 +22,7 @@ export default function HomePage() {
             <div className="hero-content">
               <p className="hero-location">תכנון הובלות בישראל</p>
               <h1 id="hero-heading" className="hero-title">מה תרצו להעביר?</h1>
-              <p className="hero-copy">בחרו סוג הובלה כדי להכין רשימת פריטים, מסלול ותאריך. אפשר להתחיל בלי להירשם.</p>
+              <p className="hero-copy">מלאו את פרטי ההובלה בשפה שלכם וקבלו נוסח מוכן למוביל בעברית, באנגלית או ברוסית. אפשר להתחיל בלי חשבון.</p>
               <div id="move-types" className="move-options">
                 <Link href="/request/new/apartment" className="move-option">
                   <span className="choice-icon"><Icon name="house" /></span>
@@ -46,25 +46,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section-block preparation-section" aria-labelledby="prepare-heading">
+        <section id="how-it-works" className="section-block preparation-section" aria-labelledby="prepare-heading">
           <div className="site-container">
-            <h2 id="prepare-heading">מה כדאי להכין מראש</h2>
+            <h2 id="prepare-heading">מה מכינים עם Movely</h2>
             <dl className="prepare-list">
-              <div><dt>מסלול וגישה</dt><dd>רשמו את יישובי המוצא והיעד, הקומות והאם יש מעלית בכל בניין.</dd></div>
-              <div><dt>תכולה ושירותים</dt><dd>ספרו ארגזים ופריטים גדולים. ציינו אם צריך אריזה, פירוק או הרכבה.</dd></div>
-              <div><dt>תאריך ותקציב</dt><dd>בחרו תאריך וציינו עד כמה הוא גמיש. אפשר להשאיר את התקציב פתוח.</dd></div>
+              <div><dt>רשימת תכולה</dt><dd>בחרו פריטים נפוצים בלחיצה. הוסיפו כמויות ומידות אם הן ידועות.</dd></div>
+              <div><dt>הודעה למוביל</dt><dd>בטופס פתחו את ״הודעה למוביל״ ובחרו שפה. תוכלו להעתיק את מה שכבר מילאתם ולשלוח בעצמכם.</dd></div>
+              <div><dt>שאלה להצעת המחיר</dt><dd>אם ציינתם קומה בלי מעלית, ההודעה תשאל אם המחיר כולל נשיאה במדרגות.</dd></div>
             </dl>
-          </div>
-        </section>
-
-        <section id="how-it-works" className="section-block process-section" aria-labelledby="process-heading">
-          <div className="site-container">
-            <div className="section-heading"><h2 id="process-heading">מהטיוטה ועד הפרסום</h2><p>כך ייראה התהליך כשהשירות ייפתח להזמנות.</p></div>
-            <ol className="process-grid mt-10">
-              <li><span>01</span><h3>מספרים מה צריך להעביר</h3><p>מוסיפים פריטים, כתובות ותאריך. אפשר לחזור ולתקן לפני הפרסום.</p></li>
-              <li><span>02</span><h3>בודקים ומפרסמים</h3><p>עוברים על הפרטים ומאמתים את הטלפון. לפני הפרסום יוסבר מי יוכל לקבל את פרטי הקשר.</p></li>
-              <li><span>03</span><h3>מתקדמים עם מוביל מתאים</h3><p>מדברים עם המוביל ומסכמים מחיר, מועד ומה כלול בשירות. הבקשה עצמה אינה הזמנה.</p></li>
-            </ol>
           </div>
         </section>
 

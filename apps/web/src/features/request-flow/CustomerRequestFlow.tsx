@@ -14,6 +14,8 @@ import { flowStepsForType } from "./request-flow-steps";
 import { validateRequest, type RequestIssue } from "./request-validation";
 import type { FormState } from "./request-flow-types";
 import { clearLocalDraft, readLocalDraft, saveLocalDraft } from "./local-draft";
+import MoverMessage from "@/components/MoverMessage";
+import { UI_LOCALE } from "@/lib/locale";
 import SiteHeader from "@/components/SiteHeader";
 import AccountSignIn from "@/components/AccountSignIn";
 import PhoneVerification from "@/components/PhoneVerification";
@@ -1963,6 +1965,8 @@ export default function CustomerRequestFlow({
                 <span className="max-w-sm text-sm text-slate-500 sm:text-right" aria-live="polite">{publishedMode ? publishedEdit.busy ? "אל תסגרו את העמוד עד לקבלת אישור." : "השינויים נשארים בעמוד עד לשמירה הסופית." : statusText}</span>
               </div>
             </div>
+            {!publishedMode && !publishState && <MoverMessage form={form} locale={UI_LOCALE} />}
+
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-sky-800">
               <Link href="/help" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">צריכים עזרה? (לשונית חדשה)</Link>
               <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">איך נשמרים הפרטים? (לשונית חדשה)</Link>

@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'src');
 const cleanPunctuation = value => value.replace(/[\u2013\u2014]/g, '-');
 const skip = file => /\.(test|spec|test-fixtures)\./.test(file);
-const shared = new Set(['components/LanguageSwitcher.tsx']);
+const shared = new Set(['components/LanguageSwitcher.tsx', 'components/MoverMessage.tsx']);
 function filesAt(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(item => {
     const file = path.join(dir, item.name);

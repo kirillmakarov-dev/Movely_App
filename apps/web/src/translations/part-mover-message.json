@@ -1,0 +1,50 @@
+[
+  {
+    "id": 3020,
+    "he": "מלאו את פרטי ההובלה בשפה שלכם וקבלו נוסח מוכן למוביל בעברית, באנגלית או ברוסית. אפשר להתחיל בלי חשבון.",
+    "en": "Describe your move in your language. Get a message for a mover in Hebrew, English or Russian. You can start without an account.",
+    "ru": "Опишите переезд на своём языке и получите текст для перевозчика на иврите, русском или английском. Начать можно без регистрации."
+  },
+  {
+    "id": 3021,
+    "he": "מה מכינים עם Movely",
+    "en": "What you can prepare",
+    "ru": "Что можно подготовить"
+  },
+  {
+    "id": 3022,
+    "he": "רשימת תכולה",
+    "en": "An inventory",
+    "ru": "Список вещей"
+  },
+  {
+    "id": 3023,
+    "he": "בחרו פריטים נפוצים בלחיצה. הוסיפו כמויות ומידות אם הן ידועות.",
+    "en": "Add common items with one tap. Set the quantities and add measurements if you know them.",
+    "ru": "Добавляйте типовые вещи одним нажатием. Укажите количество и, если знаете, размеры."
+  },
+  {
+    "id": 3024,
+    "he": "הודעה למוביל",
+    "en": "Message for a mover",
+    "ru": "Сообщение для перевозчика"
+  },
+  {
+    "id": 3025,
+    "he": "בטופס פתחו את ״הודעה למוביל״ ובחרו שפה. תוכלו להעתיק את מה שכבר מילאתם ולשלוח בעצמכם.",
+    "en": "Open “Message for a mover” in the form and choose a language. Copy the details you have entered and send them yourself.",
+    "ru": "Откройте в форме «Сообщение для перевозчика» и выберите язык. Готовый текст можно скопировать и отправить самостоятельно."
+  },
+  {
+    "id": 3026,
+    "he": "שאלה להצעת המחיר",
+    "en": "A question about the quote",
+    "ru": "Вопрос о стоимости"
+  },
+  {
+    "id": 3027,
+    "he": "אם ציינתם קומה בלי מעלית, ההודעה תשאל אם המחיר כולל נשיאה במדרגות.",
+    "en": "If you enter an upper floor without a lift, the message asks whether carrying items on the stairs is included.",
+    "ru": "Если для переноса вещей между этажами понадобится лестница, в сообщении появится вопрос, входит ли это в цену."
+  }
+]
