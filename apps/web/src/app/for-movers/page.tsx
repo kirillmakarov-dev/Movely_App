@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "@/components/SafeLink";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -18,7 +19,7 @@ export default function ForMoversPage() {
       <SiteHeader />
       <main id="main-content">
         <header className="page-hero bg-sky-50!">
-          <div className="site-container grid gap-10 lg:grid-cols-[1fr_380px] lg:items-end">
+          <div className="site-container grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="eyebrow text-sky-800">נבנה לעסקים בתחום ההובלה</p>
               <h1 className="page-title">פחות זמן על עבודות לא מתאימות.</h1>
@@ -27,11 +28,24 @@ export default function ForMoversPage() {
                 <Link href="/mover/profile" className="button button-primary button-large">יצירת פרופיל עסקי</Link>
                 <Link href="/auth" className="button button-secondary button-large">התחברות כמוביל</Link>
               </div>
+              <aside className="mt-6 max-w-xl border-s-2 border-sky-200 ps-4">
+                <p className="text-sm font-bold text-sky-800">לפני שמתחילים</p>
+                <p className="mt-1 leading-7 text-slate-600">הגישה לקטלוג דורשת עסק מאומת, טלפון מאומת ואישור תנאי השימוש העדכניים. אפשר לבדוק את זמינות ההרשמה בעמוד הפרופיל העסקי.</p>
+              </aside>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <p className="text-sm font-bold uppercase tracking-wider text-sky-800">לפני שמתחילים</p>
-              <p className="mt-3 leading-7 text-slate-600">הגישה לקטלוג דורשת עסק מאומת, טלפון מאומת ואישור תנאי השימוש העדכניים. אפשר לבדוק את זמינות ההרשמה בעמוד הפרופיל העסקי.</p>
-            </div>
+            <figure className="hero-figure">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-[20px] bg-stone-200">
+                <Image
+                  src="/images/mover-at-work.webp"
+                  alt="מוביל מסיע שני ארגזים על עגלת משא לעבר רכב הובלה פתוח"
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 1023px) calc(100vw - 32px), (max-width: 1230px) 46vw, 550px"
+                  className="hero-image"
+                />
+              </div>
+              <figcaption>תמונה להמחשה שנוצרה בבינה מלאכותית.</figcaption>
+            </figure>
           </div>
         </header>
 

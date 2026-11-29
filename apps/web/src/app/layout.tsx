@@ -7,9 +7,9 @@ import type { Locale } from "@/lib/locale";
 import { languageHref } from "@/lib/locale-routing";
 
 const metadataCopy = {
-  he: { title: "Movely - הובלות בראש שקט", description: "הכינו בקשת הובלה בישראל לדירה שלמה או לפריטים בודדים.", image: "Movely, שירות לתכנון הובלה" },
-  en: { title: "Movely - Moving made clearer", description: "Plan a home move or a furniture delivery in Israel. Prepare your route, inventory and moving date.", image: "Movely moving service" },
-  ru: { title: "Movely - Переезд без лишних хлопот", description: "Подготовьте заявку на квартирный переезд или перевозку отдельных вещей в Израиле. Укажите маршрут, список вещей и дату.", image: "Movely, сервис для организации переезда" },
+  he: { title: "Movely - הובלות בראש שקט", description: "הכינו בקשת הובלה בישראל לדירה שלמה או לפריטים בודדים.", image: "הלוגו של Movely לצד ארגזים ארוזים בסלון" },
+  en: { title: "Movely - Moving made clearer", description: "Plan a home move or a furniture delivery in Israel. Prepare your route, inventory and moving date.", image: "Movely logo beside packed moving boxes in a living room" },
+  ru: { title: "Movely - Переезд без лишних хлопот", description: "Подготовьте заявку на квартирный переезд или перевозку отдельных вещей в Израиле. Укажите маршрут, список вещей и дату.", image: "Логотип Movely и коробки, собранные для переезда, в гостиной" },
 };
 function requestLocale(value: string | null): Locale { return value === "en" || value === "ru" ? value : "he"; }
 
@@ -53,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: copy.title,
       description: copy.description,
-      images: ["/og.png"],
+      images: [{ url: "/og.png", alt: copy.image }],
     },
   };
 }
