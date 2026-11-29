@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
+import FirstVisitSurvey from "../../acquisition/FirstVisitSurvey";
 import LanguageSwitcher, { LanguageProvider } from "@/components/LanguageSwitcher";
 import type { Locale } from "@/lib/locale";
 import { languageHref } from "@/lib/locale-routing";
@@ -66,11 +67,14 @@ export default async function RootLayout({
   const requestHeaders = await headers();
   const locale = requestLocale(requestHeaders.get("x-movely-locale"));
   const currentPath = requestHeaders.get("x-movely-path") ?? "/";
+  const cookies = (requestHeaders.get("cookie") ?? "").split(/;\s*/);
+  const showInvitation = !cookies.includes("mv_invited=1") || cookies.some(item => item.startsWith("mv_invite="));
   return (
     <html lang={locale} dir={locale === "he" ? "rtl" : "ltr"} className="h-full">
       <body className="min-h-full text-slate-950">
         <LanguageProvider currentLocale={locale} currentPath={currentPath}>
           <div className="locale-bar"><div className="site-container"><LanguageSwitcher /></div></div>
+          <FirstVisitSurvey locale={locale} showInvitation={showInvitation} />
           {children}
         </LanguageProvider>
       </body>

@@ -74,7 +74,7 @@ export function translateSource(source, filename, locale, catalog) {
 }
 export function generateLocales() {
   const catalog=messageCatalog();
-  const sourceFiles=filesAt(src).filter(file=>/\.(tsx?|json)$/.test(file) && !file.endsWith('proxy.ts') && !['app/layout.tsx','app/not-found.tsx'].includes(path.relative(src,file).replaceAll('\\','/')) && !shared.has(path.relative(src,file).replaceAll('\\','/')));
+  const sourceFiles=filesAt(src).filter(file=>/\.(tsx?|json)$/.test(file) && !file.endsWith('proxy.ts') && !['app/layout.tsx','app/not-found.tsx','app/api/acquisition/route.ts'].includes(path.relative(src,file).replaceAll('\\','/')) && !shared.has(path.relative(src,file).replaceAll('\\','/')));
   for(const locale of ['en','ru']) {
     for(const file of sourceFiles) {
       const relative=path.relative(src,file).replaceAll('\\','/');

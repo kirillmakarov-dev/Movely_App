@@ -5,6 +5,7 @@ generateLocales();
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingIncludes: { "/api/acquisition": ["./drizzle/*.sql"] },
 };
 
 export default nextConfig;

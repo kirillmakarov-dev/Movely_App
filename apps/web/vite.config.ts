@@ -5,6 +5,7 @@ import { generateLocales } from "./scripts/generate-locales.mjs";
 
 const localBindingConfig = {
   main: "./worker/index.ts",
+  d1_databases: [{ binding: "DB", database_name: "site-creator-d1", database_id: "00000000-0000-4000-8000-000000000000", migrations_dir: "drizzle" }],
   compatibility_flags: ["nodejs_compat"],
 };
 

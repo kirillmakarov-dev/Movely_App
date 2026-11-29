@@ -1,0 +1,32 @@
+[
+  {
+    "id": 2960,
+    "he": "מקורות הגעה ושאלון רשות",
+    "en": "Referral links and optional survey",
+    "ru": "Реферальные ссылки и добровольная анкета"
+  },
+  {
+    "id": 2961,
+    "he": "קישור שותף מסומן משמש לספירת פתיחות לפי יום, קוד הפצה וסוג האתר המפנה, אם הדפדפן מספק אותו. קישור שהועבר הלאה שומר על הקוד המקורי. השאלון שואל בנפרד היכן שמעתם על Movely ואיך הגעתם היום. אפשר לדלג ולהמשיך להשתמש באתר.",
+    "en": "When a browser opens a tagged partner link, we count the opening by day, distribution code and referring service, when available. A forwarded link keeps its original code. The survey separately asks how you heard about Movely and how you arrived today. You can skip it and continue using the site.",
+    "ru": "При открытии партнёрской ссылки мы увеличиваем счётчик по дню, коду ссылки и сервису перехода, если его передал браузер. При пересылке код сохраняется. В анкете отдельно спрашиваем, где вы узнали о Movely и как зашли сегодня. Можно пропустить вопросы и продолжить пользоваться сайтом."
+  },
+  {
+    "id": 2962,
+    "he": "המונים נשמרים בסיכומים ללא שמות, מספרי טלפון, מזהי חשבון, כתובות IP או כתובות הפניה מלאות. עוגייה של האתר זוכרת למשך שנה שהשאלון כבר הוצע. עוגייה נוספת שומרת את ההזמנה הפעילה עד חצי שעה. מזהים אקראיים למניעת ספירה כפולה פגים אחרי יממה ונמחקים עם הפעילות הבאה.",
+    "en": "Totals contain no names, phone numbers, account identifiers, IP addresses or full referrer URLs. A first-party cookie remembers for one year that the invitation was shown. Another keeps the invitation active for up to 30 minutes. Random retry identifiers expire after one day and are removed on the next activity.",
+    "ru": "В итогах нет имён, телефонов, идентификаторов аккаунта, IP-адресов и полных адресов страниц перехода. Одна cookie сайта на год запоминает, что анкету уже предложили. Другая сохраняет приглашение до 30 минут. Случайные коды для защиты от повторного подсчёта истекают через сутки и удаляются при следующем обращении."
+  },
+  {
+    "id": 2963,
+    "he": "גרסה זו מתארת את הנתונים הנשמרים בעקבות קישור שותף ואת השאלון האופציונלי בביקור הראשון.",
+    "en": "This version describes partner link counts and the optional survey on a first visit.",
+    "ru": "В этой версии описаны статистика партнёрских ссылок и добровольная анкета при первом посещении."
+  },
+  {
+    "id": 2964,
+    "he": "כאשר ההתחברות זמינה, עוגיית הפעלה מזהה את החשבון למשך עד 14 יום ועוגיית אבטחה מגינה על הפעולות בחשבון. יציאה מבטלת את ההפעלה. הסעיף על מקורות הגעה מתאר את הספירה המקומית ואת עוגיות השאלון. האתר אינו משתמש בפיקסלים של רשתות פרסום או בהקלטות מסך.",
+    "en": "When sign-in is available, a session cookie identifies your account for up to 14 days and a security cookie protects account actions. Signing out ends the session. The referral section describes first-party counts and survey cookies. The site uses no advertising pixels or session recordings.",
+    "ru": "Когда вход доступен, сессионная cookie распознаёт аккаунт до 14 дней, а защитная cookie помогает проверять действия в аккаунте. Выход завершает сессию. Статистика переходов и cookie анкеты описаны в разделе о реферальных ссылках. На сайте нет рекламных пикселей и записи экрана."
+  }
+]

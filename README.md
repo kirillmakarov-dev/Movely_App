@@ -27,6 +27,8 @@ Not implemented yet:
 
 These later features must be implemented only when their approved implementation phase begins.
 
+Partner links, survey fields and reporting instructions are documented in the [referral guide](docs/REFERRAL_LINKS_RU.md).
+
 ## Repository structure
 
 ```text
