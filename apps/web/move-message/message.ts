@@ -7,31 +7,31 @@ import * as russian from "../src/localized/ru/features/request-flow/request-flow
 const catalogs = { he: hebrew, en: english, ru: russian };
 const words = {
   he: {
-    apartment: "שלום, אשמח להצעת מחיר למעבר דירה.", small: "שלום, אשמח להצעת מחיר להובלת פריטים.",
+    apartment: "מעבר דירה", small: "הובלת פריטים",
     from: "איסוף", to: "מסירה", floor: "קומה", lift: "יש מעלית", stairs: "אין מעלית", liftTooSmall: "המעלית אינה מתאימה לרהיטים",
     rooms: "חדרים", date: "מועד", size: ["אורך", "רוחב", "גובה"], cm: "ס״מ", kg: "ק״ג",
     services: ["פירוק רהיטים", "הרכבת רהיטים", "עזרה באריזה", "חומרי אריזה"],
     carry: "האם המחיר כולל נשיאה במדרגות בקומות שצוינו?", protect: "איזו הגנה כלולה בהובלת הפריטים המיוחדים?",
     assemble: "האם העבודות שבחרתי כלולות במחיר?", access: "אילו מידות של המעלית והפתחים כדאי לבדוק לפני ההובלה?",
-    total: "מה כלול במחיר הכולל?"
+    review: "כדאי לבדוק בהצעה", total: "מה כלול במחיר הכולל?"
   },
   en: {
-    apartment: "Hello, could you quote for a home move?", small: "Hello, could you quote for moving these items?",
+    apartment: "Home move", small: "Small move",
     from: "Pickup", to: "Delivery", floor: "floor", lift: "lift available", stairs: "no lift", liftTooSmall: "lift unsuitable for furniture",
     rooms: "Rooms", date: "Date", size: ["length", "width", "height"], cm: "cm", kg: "kg",
     services: ["Furniture disassembly", "Furniture assembly", "Packing help", "Packing materials"],
     carry: "Does the quote include carrying items on the stairs at the floors listed?", protect: "What protection is included for the special items?",
     assemble: "Are the requested services included in the quote?", access: "Which lift and doorway measurements should I check before the move?",
-    total: "What does the total price include?"
+    review: "When reviewing a quote", total: "What does the total price include?"
   },
   ru: {
-    apartment: "Здравствуйте! Сколько будет стоить квартирный переезд?", small: "Здравствуйте! Сколько будет стоить перевозка этих вещей?",
+    apartment: "Квартирный переезд", small: "Перевозка отдельных вещей",
     from: "Забрать", to: "Доставить", floor: "этаж", lift: "есть лифт", stairs: "лифта нет", liftTooSmall: "лифт не подходит для мебели",
     rooms: "Комнат", date: "Дата", size: ["длина", "ширина", "высота"], cm: "см", kg: "кг",
     services: ["Разборка мебели", "Сборка мебели", "Помощь с упаковкой", "Упаковочные материалы"],
     carry: "Входит ли в цену перенос вещей по лестнице на указанных этажах?", protect: "Какая защита предусмотрена для вещей, требующих особого обращения?",
     assemble: "Входят ли выбранные услуги в стоимость?", access: "Какие размеры лифта и дверных проёмов стоит проверить перед перевозкой?",
-    total: "Что входит в итоговую стоимость?"
+    review: "Что уточнить при сравнении предложений", total: "Что входит в итоговую стоимость?"
   }
 };
 
@@ -112,6 +112,6 @@ export function buildMoverMessage(form: FormState, locale: Locale): string {
   else if (form.specialItems.length) question = t.protect;
   else if (requestedServices.length) question = t.assemble;
   else if (largeFurniture && places.some(place => place.hasElevator == null || (place.hasElevator && place.elevatorFurnitureSuitability === "Unknown"))) question = t.access;
-  lines.push("", question);
+  lines.push("", t.review, question);
   return lines.join("\n");
 }

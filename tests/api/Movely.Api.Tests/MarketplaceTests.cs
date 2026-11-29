@@ -42,6 +42,25 @@ public sealed class MarketplaceTests : IDisposable
     }
 
     [Fact]
+    public async Task PreviewLetsVerifiedBusinessReadARequestButDoesNotAcceptPurchasesOrProposals()
+    {
+        using var mover = await Viewer();
+        var request = await Seed();
+        using var listing = await mover.GetAsync($"/api/v1/marketplace/requests/{request.Id}");
+        listing.EnsureSuccessStatusCode();
+
+        // Keep the commercial routes closed until a paid purchase can be confirmed.
+        var sessionToken = await mover.GetFromJsonAsync<CsrfReply>("/api/v1/auth/csrf");
+        mover.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        mover.DefaultRequestHeaders.Add("X-CSRF-TOKEN", sessionToken!.RequestToken);
+        var requestPath = $"/api/v1/move-requests/{request.Id}";
+        using var purchase = await mover.PostAsJsonAsync($"{requestPath}/lead-purchases", new { });
+        using var proposal = await mover.PostAsJsonAsync($"{requestPath}/offers", new { });
+        Assert.Equal(HttpStatusCode.NotFound, purchase.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, proposal.StatusCode);
+    }
+
+    [Fact]
     public async Task ExistingViewerSessionObservesBusinessRevocationAndPolicyChanges()
     {
         using var client = await Viewer();

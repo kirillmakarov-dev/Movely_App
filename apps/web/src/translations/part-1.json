@@ -301,15 +301,15 @@
   },
   {
     "id": 50,
-    "he": "הכירו את גבולות המידע",
-    "en": "Understand what information is available",
-    "ru": "Узнайте, какие сведения доступны"
+    "he": "משלמים על בקשה ושולחים הצעה",
+    "en": "Pay for the lead, then send a quote",
+    "ru": "Оплатите выбранную заявку и отправьте предложение"
   },
   {
     "id": 51,
-    "he": "הקטלוג אינו כולל פרטי קשר או כתובות מדויקות. רכישת לידים, הצעות ויצירת קשר דרך האתר עדיין אינן זמינות.",
-    "en": "The catalogue does not include contact details or exact addresses. Buying leads, sending offers and contacting customers through the site are not yet available.",
-    "ru": "В каталоге нет контактных данных и точных адресов. Покупка контактов, отправка предложений и связь с клиентами через сайт пока недоступны."
+    "he": "לאחר פתיחת השירות, רק עסק מאומת ששילם על הגישה לבקשה המסוימת יוכל לשלוח הצעה ללקוח.",
+    "en": "Once the service opens, only a verified business that has paid for that specific request can send the customer a quote.",
+    "ru": "После запуска предложение клиенту сможет отправить только проверенная компания, оплатившая доступ именно к этой заявке."
   },
   {
     "id": 52,
@@ -373,15 +373,15 @@
   },
   {
     "id": 62,
-    "he": "הבינו את ההובלה לפני הצעד הבא.",
-    "en": "Understand the move before taking the next step.",
-    "ru": "Разберитесь в деталях перевозки до следующего шага."
+    "he": "מתי נפתחת הגישה ללקוח?",
+    "en": "When can I contact the customer?",
+    "ru": "Когда можно написать клиенту?"
   },
   {
     "id": 63,
-    "he": "הקטלוג עוזר להבין מסלול, תכולה ושירותים. הוא אינו מבטיח עבודה, אינו מערכת תשלום ואינו פותח גישה לפרטי הלקוחות.",
-    "en": "The catalogue helps you understand the route, items and services needed. It does not guarantee work, process payments or give access to customer contact details.",
-    "ru": "Каталог помогает понять маршрут, список вещей и необходимые услуги. Он не гарантирует заказы, не принимает платежи и не открывает доступ к контактам клиентов."
+    "he": "תוכלו לעיין בבקשות לאחר אימות העסק. פרטי הקשר ושליחת הצעה ייפתחו רק לאחר אישור התשלום על הבקשה שבחרתם. בגרסה הנוכחית הרכישה והשליחה סגורות.",
+    "en": "Once your business is verified, you can browse requests. Contact details and the option to send a quote will open only after payment for the selected request is confirmed. Purchases and sending are closed in this preview.",
+    "ru": "После проверки компании можно просматривать заявки. Контакты и отправка предложения откроются после подтверждения оплаты выбранной заявки. В этой версии покупка и отправка пока закрыты."
   },
   {
     "id": 64,
@@ -476,9 +476,9 @@
   },
   {
     "id": 79,
-    "he": "לידים שנרכשו של לקוחות יופיעו כאן לאחר שצד השרת לרכישת לידים יהיה זמין.",
-    "en": "Purchased customer leads will appear here once lead purchasing is supported by the backend.",
-    "ru": "Купленные контакты клиентов появятся здесь, когда серверная часть будет поддерживать их покупку."
+    "he": "כאן יופיעו בקשות שהעסק שלכם רכש. כל רכישה מיועדת לבקשה אחת. הרכישה טרם נפתחה.",
+    "en": "Requests your business pays for will appear here. Each purchase applies to one request. Purchasing is not yet available.",
+    "ru": "Здесь появятся заявки, доступ к которым оплатила ваша компания. Каждая покупка относится к одной заявке. Покупка пока закрыта."
   },
   {
     "id": 80,
@@ -488,9 +488,9 @@
   },
   {
     "id": 81,
-    "he": "ניהול הצעות פרימיום שמור לשלב מוצר מאוחר יותר.",
-    "en": "Premium offer management is planned for a later product stage.",
-    "ru": "Управление предложениями Premium запланировано на следующий этап развития сервиса."
+    "he": "כדי לשלוח הצעה, נרשמים כמובילים, משלימים את אימות העסק ומשלמים על גישה לבקשה שבחרתם. שליחת הצעות טרם נפתחה.",
+    "en": "To send a quote, register as a mover, verify your business and pay for access to the selected request. Quote delivery is not open yet.",
+    "ru": "Чтобы отправить предложение, зарегистрируйтесь как перевозчик, пройдите проверку компании и оплатите доступ к выбранной заявке. Отправка пока закрыта."
   },
   {
     "id": 82,
@@ -506,9 +506,9 @@
   },
   {
     "id": 84,
-    "he": "מסלולי פרימיום והצעות מוקדמות יוצגו עם יכולות השרת המאושרות שלהם.",
-    "en": "Premium plans and early offers will be shown when their backend features are approved and available.",
-    "ru": "Тарифы Premium и ранние предложения появятся, когда соответствующие серверные функции будут одобрены и доступны."
+    "he": "גם במסלול פרימיום, רק עסק מאומת ששילם על הגישה לבקשה יוכל לפנות ללקוח. המינוי עדיין אינו זמין.",
+    "en": "Premium movers will also need a verified business and a paid lead for the selected request before contacting its customer. Subscriptions are not available yet.",
+    "ru": "Для Premium действует тот же порядок. Написать клиенту сможет только проверенная компания после оплаты его заявки. Подписка пока недоступна."
   },
   {
     "id": 85,

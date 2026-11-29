@@ -7,9 +7,33 @@ import type { Locale } from "../lib/locale";
 
 const languages = { he: "עברית", en: "English", ru: "Русский" } as const;
 const words = {
-  he: { title: "הודעה למוביל", language: "שפת ההודעה", preview: "נוסח להעתקה", copy: "העתקת ההודעה", copied: "ההודעה הועתקה.", manual: "סמנו את הטקסט והעתיקו אותו.", note: "רק אתם בוחרים למי לשלוח. כתובות מדויקות, תקציב והערות נשארים בטופס. יישובים ושמות פריטים שהקלדתם נשארים בשפת המקור." },
-  en: { title: "Message for a mover", language: "Message language", preview: "Message preview", copy: "Copy message", copied: "Message copied.", manual: "Select the text and copy it.", note: "You choose who receives it. Street addresses, budget and notes stay in the form. Place names and custom item names stay as entered." },
-  ru: { title: "Сообщение для перевозчика", language: "Язык сообщения", preview: "Текст сообщения", copy: "Скопировать сообщение", copied: "Сообщение скопировано.", manual: "Выделите текст и скопируйте его.", note: "Вы сами выбираете получателя. Точные адреса, бюджет и заметки остаются в форме. Города и собственные названия вещей сохраняются как введены." },
+  "he": {
+    "title": "סיכום הבקשה שלי",
+    "language": "שפת הסיכום",
+    "preview": "תצוגת הסיכום",
+    "copy": "העתקת הסיכום",
+    "copied": "הסיכום הועתק.",
+    "manual": "סמנו את הטקסט והעתיקו אותו.",
+    "note": "הסיכום נועד לבדיקה אישית. כתובות מדויקות, תקציב והערות נשארים בטופס."
+  },
+  "en": {
+    "title": "My request summary",
+    "language": "Summary language",
+    "preview": "Request summary",
+    "copy": "Copy summary",
+    "copied": "Summary copied.",
+    "manual": "Select the text and copy it.",
+    "note": "Use this summary to review your move. Street addresses, budget and notes stay in the form."
+  },
+  "ru": {
+    "title": "Сводка моей заявки",
+    "language": "Язык сводки",
+    "preview": "Сводка заявки",
+    "copy": "Скопировать сводку",
+    "copied": "Сводка скопирована.",
+    "manual": "Выделите текст и скопируйте его.",
+    "note": "Здесь можно проверить детали переезда. Точные адреса, бюджет и заметки остаются в форме."
+  }
 };
 
 function CopyPreview({ text, language, locale }: { text: string; language: Locale; locale: Locale }) {
@@ -35,7 +59,7 @@ function CopyPreview({ text, language, locale }: { text: string; language: Local
   </>;
 }
 export default function MoverMessage({ form, locale }: { form: FormState; locale: Locale }) {
-  const [language, setLanguage] = useState<Locale>("he");
+  const [language, setLanguage] = useState<Locale>(locale);
   const [expanded, setExpanded] = useState(false);
   if (!hasMessageDetails(form)) return null;
   const t = words[locale];

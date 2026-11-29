@@ -33,6 +33,16 @@ test.each([null, { ...customer, role: "Admin" }])("anonymous/admin cannot load o
   await screen.findByRole("link", { name: user ? "בדיקת עסקים" : "כניסה לחשבון" });
   expect(api.mine).not.toHaveBeenCalled(); expect(api.save).not.toHaveBeenCalled();
 });
+test("missing preview account service explains registration and can recover when the service returns", async () => {
+  api.capabilities.mockRejectedValueOnce(new MovelyApiError("Unavailable", { status: 404, errorCode: "HTTP_ERROR" }));
+  api.user.mockResolvedValue(null);
+  render(<BusinessProfile />);
+  await screen.findByRole("heading", { name: "אזור המובילים אינו זמין כרגע" });
+  expect(api.mine).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText(/^שם העסק/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "בדיקת זמינות מחדש" }));
+  expect(await screen.findByRole("link", { name: "כניסה לחשבון" })).toBeVisible();
+});
 test("legal capability closes applications before private form entry", async () => {
   api.capabilities.mockResolvedValue({ policyAcceptanceAvailable: false }); render(<BusinessProfile />);
   await screen.findByRole("button", { name: "בדיקת זמינות מחדש" }); expect(screen.queryByLabelText(/^שם העסק/)).not.toBeInTheDocument();

@@ -3,7 +3,7 @@ import { addSmallMoveItem, makeFormState } from "../src/features/request-flow/re
 import { buildMoverMessage, hasMessageDetails } from "./message";
 import * as russian from "../src/localized/ru/features/request-flow/request-flow-data";
 
-describe("messages prepared by the customer", () => {
+describe("customer request summaries", () => {
   it("translates a Russian preset into Hebrew and keeps private fields out of every output language", () => {
     const form = makeFormState();
     form.requestType = "SmallMove";
@@ -23,6 +23,7 @@ describe("messages prepared by the customer", () => {
     expect(buildMoverMessage(form, "en")).toContain("Sofa × 1");
     for (const lang of ["he", "en", "ru"] as const) {
       const message = buildMoverMessage(form, lang);
+      expect(message.split("\n")[0]).toEqual({ he: "הובלת פריטים", en: "Small move", ru: "Перевозка отдельных вещей" }[lang]);
       expect(message).toContain("Haifa");
       expect(message).not.toMatch(/SECRET|3000|5000|₪/);
     }

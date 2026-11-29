@@ -421,9 +421,9 @@
   },
   {
     "id": 546,
-    "he": "פרטי קשר, רכישת לידים והצעות ללקוחות אינם זמינים כרגע. הקטלוג מציג פרטי הובלה ללא פרטי קשר או כתובות מדויקות.",
-    "en": "Contact details, lead purchases, and customer offers are currently unavailable. The catalog shows moving details without contact information or exact addresses.",
-    "ru": "Контактные данные, покупка контактов и предложения клиентам сейчас недоступны. В каталоге показаны сведения о перевозке без контактов и точных адресов."
+    "he": "לאחר אימות העסק אפשר לעיין בקטלוג. פנייה ללקוח תתאפשר רק לאחר תשלום על הבקשה שבחרתם. הרכישה ושליחת ההצעות טרם נפתחו.",
+    "en": "Verification gives your business access to the catalogue. To contact a customer, you will need to pay for the selected request. Purchasing and sending quotes are not open yet.",
+    "ru": "После проверки компании откроется каталог. Чтобы написать клиенту, потребуется оплатить выбранную заявку. Покупка и отправка предложений пока закрыты."
   },
   {
     "id": 547,
@@ -1135,9 +1135,9 @@
   },
   {
     "id": 665,
-    "he": "פרטי הקשר והכתובות המדויקות אינם מוצגים כאן. רכישת לידים ויצירת קשר דרך האתר אינן זמינות כרגע.",
-    "en": "Contact details and exact addresses are not shown here. Buying leads and contacting customers through the site are currently unavailable.",
-    "ru": "Контактные данные и точные адреса здесь не отображаются. Покупка контактов и связь с клиентами через сайт пока недоступны."
+    "he": "כדי לפנות ללקוח, העסק המאומת שלכם יצטרך לרכוש גישה לבקשה הזאת. פרטי הקשר מוסתרים. הרכישה ושליחת ההצעות טרם נפתחו.",
+    "en": "Your verified business will need to purchase this lead before contacting the customer. Contact details are hidden. Purchasing and sending quotes are not open yet.",
+    "ru": "Чтобы написать этому клиенту, вашей проверенной компании потребуется оплатить доступ к этой заявке. Контактные данные скрыты. Покупка и отправка предложений пока закрыты."
   },
   {
     "id": 666,

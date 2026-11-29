@@ -34,5 +34,17 @@
     "he": "אפשר לעיין בתנאי השימוש ובמדיניות הפרטיות לפני הכניסה. להרשמה נדרשים חשבון Google ושני אישורים נפרדים. אימות הטלפון מתבצע לפני פרסום בקשה.",
     "en": "You can read the terms and privacy notice before signing in. To register, use your Google account and confirm both checkboxes. Phone verification is required before you publish a request.",
     "ru": "Условия и политику конфиденциальности можно прочитать до входа. Для регистрации нужен аккаунт Google и два отдельных подтверждения. Телефон потребуется подтвердить перед публикацией заявки."
+  },
+  {
+    "id": 3100,
+    "he": "אזור המובילים אינו זמין כרגע",
+    "en": "The mover workspace is currently unavailable",
+    "ru": "Кабинет перевозчика сейчас недоступен"
+  },
+  {
+    "id": 3101,
+    "he": "כשההרשמה תיפתח, תוכלו לאמת טלפון ולהגיש את פרטי העסק, הנציג ואזורי השירות לבדיקה. רק לאחר אישור העסק ותשלום על בקשה מסוימת תוכלו לפנות ללקוח.",
+    "en": "When registration opens, verify your phone and submit your business, representative and service areas for review. Once approved, your business will need to pay for the selected request before contacting the customer.",
+    "ru": "Когда регистрация откроется, подтвердите телефон и укажите данные компании, представителя и районы работы. После проверки компании вы сможете оплатить выбранную заявку и написать клиенту."
   }
 ]

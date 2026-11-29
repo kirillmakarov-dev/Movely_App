@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "@/components/SafeLink";
 import { getAuthCapabilities, getCurrentUser, MovelyApiError, type AuthCapabilities, type CurrentUser } from "@/lib/movely-api";
 import { boundedBusinessRequest, getMyBusiness, saveBusiness, type BusinessProfile as Profile } from "@/lib/business-api";
@@ -14,7 +14,16 @@ export default function BusinessProfile() {
   }, []);
   const state = useBusinessResource(load, "my-business");
   if (state.kind === "loading") return <p role="status">טוענים את הפרופיל העסקי…</p>;
-  if (state.kind === "error") return <BusinessError error={state.error} retry={state.retry} />;
+  if (state.kind === "error") {
+    if (state.error instanceof MovelyApiError && state.error.status === 404 && state.error.errorCode === "HTTP_ERROR") {
+      return <section className="max-w-2xl rounded-xl bg-white p-5">
+        <h2 className="text-xl font-bold">אזור המובילים אינו זמין כרגע</h2>
+        <p className="mt-3 leading-7">כשההרשמה תיפתח, תוכלו לאמת טלפון ולהגיש את פרטי העסק, הנציג ואזורי השירות לבדיקה. רק לאחר אישור העסק ותשלום על בקשה מסוימת תוכלו לפנות ללקוח.</p>
+        <button type="button" className="button button-secondary mt-4" onClick={state.retry}>בדיקת זמינות מחדש</button>
+      </section>;
+    }
+    return <BusinessError error={state.error} retry={state.retry} />;
+  }
   if (!state.data.user) return <section className="rounded-xl bg-white p-5"><h2 className="text-xl font-bold">התחברו כדי ליצור או לנהל פרופיל עסקי</h2><Link href="/auth" className="button button-primary mt-4">כניסה לחשבון</Link></section>;
   if (state.data.user.role === "Admin") return <section className="rounded-xl bg-white p-5"><p>חשבון ניהול מיועד לבדיקת עסקים ואינו יכול להגיש פרופיל עסקי.</p><Link href="/admin/businesses" className="button button-secondary mt-4">בדיקת עסקים</Link></section>;
   return <ProfileForm key={state.data.user.id} initialUser={state.data.user} initialCapabilities={state.data.capabilities} initialProfile={state.data.profile} />;
@@ -45,7 +54,7 @@ function ProfileForm({ initialUser, initialCapabilities, initialProfile }: { ini
     return fresh.phoneVerified && fresh.hasCurrentPolicyAcceptance && caps.policyAcceptanceAvailable;
   }, [initialUser.id, loseAccess]);
   async function checkAccount(signal: AbortSignal) { const [fresh, caps] = await loadAccount(signal); return applyAccount(fresh, caps, signal); }
-  useEffect(() => {
+  useLayoutEffect(() => {
     let foreground = document.visibilityState === "visible" && document.hasFocus();
     const refresh = () => { if (document.visibilityState !== "visible" || foreground) return; foreground = true; setAccountChecking(true); setAccountAttempt((v) => v + 1); };
     const blur = () => { foreground = false; };

@@ -10,7 +10,7 @@ const steps = [
   ["01", "צרו פרופיל עסקי", "התחברו, אמתו את הטלפון והוסיפו את פרטי העסק, הנציג ואזורי השירות. אפשר להשתמש בחשבון הלקוח הקיים."],
   ["02", "שלחו לבדיקה ידנית", "צוות האתר יבדוק את פרטי העסק ואת סמכות הנציג. שליחת הפרופיל אינה מהווה אישור; מצב הבדיקה והודעות הצוות יופיעו בפרופיל."],
   ["03", "עיינו בקטלוג לאחר האישור", "סננו בקשות לפי יישובים, סוג הובלה, תאריך ותקציב. ראו תכולה, תנאי גישה ושירותים נדרשים."],
-  ["04", "הכירו את גבולות המידע", "הקטלוג אינו כולל פרטי קשר או כתובות מדויקות. רכישת לידים, הצעות ויצירת קשר דרך האתר עדיין אינן זמינות."],
+  ["04", "משלמים על בקשה ושולחים הצעה", "לאחר פתיחת השירות, רק עסק מאומת ששילם על הגישה לבקשה המסוימת יוכל לשלוח הצעה ללקוח."],
 ];
 
 export default function ForMoversPage() {
@@ -24,9 +24,8 @@ export default function ForMoversPage() {
               <p className="eyebrow text-sky-800">נבנה לעסקים בתחום ההובלה</p>
               <h1 className="page-title">פחות זמן על עבודות לא מתאימות.</h1>
               <p className="page-lead text-slate-600!">עיינו בבקשות הובלה מפורטות והתמקדו בעבודות שמתאימות לצוות, לאזור השירות וללוח הזמנים שלכם.</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8">
                 <Link href="/mover/profile" className="button button-primary button-large">יצירת פרופיל עסקי</Link>
-                <Link href="/auth" className="button button-secondary button-large">התחברות כמוביל</Link>
               </div>
               <aside className="mt-6 max-w-xl border-s-2 border-sky-200 ps-4">
                 <p className="text-sm font-bold text-sky-800">לפני שמתחילים</p>
@@ -68,8 +67,8 @@ export default function ForMoversPage() {
           <div className="site-container grid gap-8 md:grid-cols-[.7fr_1.3fr]">
             <p className="eyebrow">המידע שבידיכם</p>
             <div>
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">הבינו את ההובלה לפני הצעד הבא.</h2>
-              <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-600">הקטלוג עוזר להבין מסלול, תכולה ושירותים. הוא אינו מבטיח עבודה, אינו מערכת תשלום ואינו פותח גישה לפרטי הלקוחות.</p>
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">מתי נפתחת הגישה ללקוח?</h2>
+              <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-600">תוכלו לעיין בבקשות לאחר אימות העסק. פרטי הקשר ושליחת הצעה ייפתחו רק לאחר אישור התשלום על הבקשה שבחרתם. בגרסה הנוכחית הרכישה והשליחה סגורות.</p>
             </div>
           </div>
         </section>

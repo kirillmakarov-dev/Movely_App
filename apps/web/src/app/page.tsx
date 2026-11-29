@@ -22,7 +22,7 @@ export default function HomePage() {
             <div className="hero-content">
               <p className="hero-location">תכנון הובלות בישראל</p>
               <h1 id="hero-heading" className="hero-title">מה תרצו להעביר?</h1>
-              <p className="hero-copy">מלאו את פרטי ההובלה בשפה שלכם וקבלו נוסח מוכן למוביל בעברית, באנגלית או ברוסית. אפשר להתחיל בלי חשבון.</p>
+              <p className="hero-copy">תארו פעם אחת מה מעבירים ולאן. לאחר פתיחת השירות, מובילים מאומתים יוכלו לפנות אליכם עם הצעה.</p>
               <div id="move-types" className="move-options">
                 <Link href="/request/new/apartment" className="move-option">
                   <span className="choice-icon"><Icon name="house" /></span>
@@ -48,11 +48,11 @@ export default function HomePage() {
 
         <section id="how-it-works" className="section-block preparation-section" aria-labelledby="prepare-heading">
           <div className="site-container">
-            <h2 id="prepare-heading">מה מכינים עם Movely</h2>
+            <h2 id="prepare-heading">איך מקבלים הצעה</h2>
             <dl className="prepare-list">
-              <div><dt>רשימת תכולה</dt><dd>בחרו פריטים נפוצים בלחיצה. הוסיפו כמויות ומידות אם הן ידועות.</dd></div>
-              <div><dt>הודעה למוביל</dt><dd>בטופס פתחו את ״הודעה למוביל״ ובחרו שפה. תוכלו להעתיק את מה שכבר מילאתם ולשלוח בעצמכם.</dd></div>
-              <div><dt>שאלה להצעת המחיר</dt><dd>אם ציינתם קומה בלי מעלית, ההודעה תשאל אם המחיר כולל נשיאה במדרגות.</dd></div>
+              <div><dt>מכינים בקשה</dt><dd>בחרו סוג הובלה והוסיפו מסלול ורשימת פריטים. אפשר להתחיל בלי חשבון ולבדוק את הסיכום לפני הפרסום.</dd></div>
+              <div><dt>המוביל בוחר בקשה</dt><dd>לאחר הפרסום, עסקים שנרשמו כמובילים ועברו בדיקה יוכלו לראות את פרטי ההובלה. פרטי הקשר שלכם יישארו מוסתרים בשלב הזה.</dd></div>
+              <div><dt>ההצעה מגיעה אליכם</dt><dd>רק מוביל ששילם על גישה לבקשה שלכם יוכל לשלוח לכם הצעה. אתם מחליטים אם להשיב.</dd></div>
             </dl>
           </div>
         </section>
