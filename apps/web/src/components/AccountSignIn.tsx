@@ -9,7 +9,7 @@ import AuthServiceStatus, { useAuthCapabilities } from "./AuthServiceStatus";
 export default function AccountSignIn({ disabled = false, onSignedIn, onBusyChange }: {
   disabled?: boolean; onSignedIn: (user: CurrentUser) => void; onBusyChange?: (busy: boolean) => void;
 }) {
-  const { capabilities, failed, retry } = useAuthCapabilities();
+  const { capabilities, failed, unavailable, retry } = useAuthCapabilities();
   const [register, setRegister] = useState(true);
   const [choice, setChoice] = useState(emptyPolicyChoice);
   const [busy, setBusy] = useState(false);
@@ -39,6 +39,7 @@ export default function AccountSignIn({ disabled = false, onSignedIn, onBusyChan
     }
   }
 
+  if (unavailable) return <AuthServiceStatus message="פתיחת חשבונות לציבור עדיין אינה זמינה. אפשר לעיין באתר ולהכין טיוטה לפני פתיחת השירות." retry={retry} />;
   if (failed) return <AuthServiceStatus message="לא הצלחנו להתחבר לשירות החשבון. אפשר להמשיך לערוך את הטיוטה ולנסות שוב." retry={retry} />;
   if (!capabilities) return <p role="status" className="text-base leading-7">בודקים את אפשרויות הכניסה…</p>;
   if (!capabilities.googleSignInAvailable || !capabilities.googleClientId) return <AuthServiceStatus

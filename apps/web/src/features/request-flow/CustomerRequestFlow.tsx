@@ -171,12 +171,12 @@ export default function CustomerRequestFlow({
     ...makeFormState(),
     requestType: initialRequestType,
   }));
-  const [requestedStepIndex, setStepIndex] = useState(0);
+  const [requestedStepIndex, setStepIndex] = useState(initialRequestType ? 1 : 0);
   const [rememberDraft, setRememberDraft] = useState(false);
   const [draftSaveFailed, setDraftSaveFailed] = useState(false);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const stepNavigation = useRef<HTMLDetailsElement>(null);
-  const previousStep = useRef(0);
+  const previousStep = useRef(requestedStepIndex);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [statusText, setStatusText] = useState("מוכנים להתחיל.");
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -276,17 +276,18 @@ export default function CustomerRequestFlow({
 
   useEffect(() => {
     if (publishedMode || initialRequestId !== null) return;
+    const controller = new AbortController();
     async function bootstrap() {
       let authenticated = false;
       try {
-        const [currentUser, requestList] = await withUiTimeout(Promise.all([
-          getCurrentUser(),
-          getMyMoveRequests().catch(() => [] as MoveRequestSummaryResponse[]),
-        ]));
+        const currentUser = await withUiTimeout(getCurrentUser(controller.signal));
+        if (controller.signal.aborted) return;
         authenticated = Boolean(currentUser);
         setUser(currentUser);
-        setDrafts(requestList);
         if (currentUser) {
+          void getMyMoveRequests(controller.signal).then((requests) => {
+            if (!controller.signal.aborted) setDrafts(requests);
+          }).catch(() => { /* The form remains available if listing drafts fails. */ });
           setStatusText(
             currentUser.phoneVerified
               ? `מחוברים כ-${currentUser.firstName}.`
@@ -294,23 +295,25 @@ export default function CustomerRequestFlow({
           );
         }
       } catch {
+        if (controller.signal.aborted) return;
         setStatusText("שירות החשבון אינו זמין כרגע. אפשר למלא את הפרטים ולבחור שמירה בכרטיסייה.");
-      } finally {
-        if (authenticated) {
-          clearLocalDraft();
-        } else {
-          const saved = readLocalDraft();
-          if (saved && (!initialRequestType || saved.form.requestType === initialRequestType)) {
-            setForm(saved.form);
-            setStepIndex(saved.step);
-            setRememberDraft(true);
-            setStatusText("הטיוטה שוחזרה מהכרטיסייה הזאת.");
-          }
-        }
-        setIsBootstrapping(false);
       }
+      if (controller.signal.aborted) return;
+      if (authenticated) {
+        clearLocalDraft();
+      } else {
+        const saved = readLocalDraft();
+        if (saved && (!initialRequestType || saved.form.requestType === initialRequestType)) {
+          setForm(saved.form);
+          setStepIndex(saved.step);
+          setRememberDraft(true);
+          setStatusText("הטיוטה שוחזרה מהכרטיסייה הזאת.");
+        }
+      }
+      setIsBootstrapping(false);
     }
     void bootstrap();
+    return () => controller.abort();
   }, [initialRequestType, initialRequestId, publishedMode]);
 
   useEffect(() => {

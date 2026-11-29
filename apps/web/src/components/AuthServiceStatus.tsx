@@ -2,21 +2,23 @@
 
 import Link from "@/components/SafeLink";
 import { useEffect, useState } from "react";
-import { getAuthCapabilities, type AuthCapabilities } from "@/lib/movely-api";
+import { getAuthCapabilities, MovelyApiError, type AuthCapabilities } from "@/lib/movely-api";
 
 export function useAuthCapabilities() {
   const [capabilities, setCapabilities] = useState<AuthCapabilities | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"unavailable" | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    const timeout = setTimeout(() => { controller.abort(); setFailed(true); }, 10_000);
+    const timeout = setTimeout(() => { controller.abort(); setFailure("failed"); }, 10_000);
     void getAuthCapabilities(controller.signal).then((value) => { if (!controller.signal.aborted) setCapabilities(value); })
-      .catch(() => { if (!controller.signal.aborted) setFailed(true); })
+      .catch((error) => {
+        if (!controller.signal.aborted) setFailure(error instanceof MovelyApiError && error.status === 404 ? "unavailable" : "failed");
+      })
       .finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); controller.abort(); };
   }, [attempt]);
-  return { capabilities, failed, retry: () => { setFailed(false); setCapabilities(null); setAttempt((value) => value + 1); } };
+  return { capabilities, failed: failure !== null, unavailable: failure === "unavailable", retry: () => { setFailure(null); setCapabilities(null); setAttempt((value) => value + 1); } };
 }
 
 export default function AuthServiceStatus({ message, retry }: { message: string; retry?: () => void }) {

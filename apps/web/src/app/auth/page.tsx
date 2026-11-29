@@ -6,7 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import AccountSignIn from "@/components/AccountSignIn";
 import PhoneVerification from "@/components/PhoneVerification";
 import CurrentPolicyAcceptance from "@/components/CurrentPolicyAcceptance";
-import { type CurrentUser, getCurrentUser, logout } from "@/lib/movely-api";
+import { type CurrentUser, getCurrentUser, logout, MovelyApiError } from "@/lib/movely-api";
 
 export default function AuthPage() {
   const [status, setStatus] = useState("");
@@ -24,7 +24,9 @@ export default function AuthPage() {
     };
     const timeout = setTimeout(() => { controller.abort(); if (active) failure(); }, 10_000);
     void getCurrentUser(controller.signal).then((value) => { if (active && !controller.signal.aborted) setUser(value); })
-      .catch(() => { if (active && !controller.signal.aborted) failure(); })
+      .catch((error) => {
+        if (active && !controller.signal.aborted && !(error instanceof MovelyApiError && error.status === 404)) failure();
+      })
       .finally(() => { clearTimeout(timeout); if (active) setChecking(false); });
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
   }, [sessionAttempt]);
@@ -40,12 +42,17 @@ export default function AuthPage() {
     <SiteHeader />
     <main id="main-content" className="site-container py-8 sm:py-16">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[.85fr_1.15fr]">
-        <section className="min-w-0 bg-slate-950 p-6 text-white sm:p-10">
-          <p className="eyebrow text-sky-300">חשבון Movely</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">ממשיכים מכאן.</h1>
-          <p className="mt-4 text-base leading-7 text-slate-200">החשבון מאפשר לשמור טיוטות, לנהל בקשות ולהקים פרופיל עסקי. לפני פרסום בקשה או פעילות עסקית מאמתים גם את הטלפון.</p>
-          <p className="mt-4 text-base leading-7 text-slate-200">אפשר להתחיל לתאר את ההובלה גם בלי חשבון.</p>
-          <Link href="/request/new" className="mt-5 inline-flex min-h-12 items-center font-semibold text-sky-200 underline">הכנת בקשה בלי להתחבר</Link>
+        <section className="min-w-0 bg-sky-50 p-6 sm:p-10">
+          <p className="eyebrow text-sky-800">חשבון Movely</p>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">כניסה והרשמה</h1>
+          <p className="mt-4 text-base leading-7 text-slate-700">החשבון מאפשר לשמור טיוטות, לנהל בקשות ולהקים פרופיל עסקי. לפני פרסום בקשה או פעילות עסקית מאמתים גם את הטלפון.</p>
+          <p className="mt-4 text-base leading-7 text-slate-700">אפשר לעיין בתנאי השימוש ובמדיניות הפרטיות לפני הכניסה. להרשמה נדרשים חשבון Google ושני אישורים נפרדים. אימות הטלפון מתבצע לפני פרסום בקשה.</p>
+          <Link href="/request/new" className="mt-5 inline-flex min-h-12 items-center font-semibold text-sky-800 underline">הכנת בקשה בלי להתחבר</Link>
+          <nav className="mt-6 grid gap-2 border-t border-sky-200 pt-4" aria-label="עזרה">
+            <Link href="/terms" className="nav-link">תנאי שימוש</Link>
+            <Link href="/privacy" className="nav-link">מדיניות פרטיות</Link>
+            <Link href="/help#account-recovery" className="nav-link">עזרה בגישה לחשבון</Link>
+          </nav>
         </section>
         <section className="min-w-0 space-y-6 p-5 sm:p-10" aria-label="כניסה לחשבון">
           {checking ? <p role="status">בודקים אם אתם מחוברים…</p> : user ? <>

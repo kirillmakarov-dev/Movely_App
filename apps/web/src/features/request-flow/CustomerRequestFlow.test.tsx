@@ -1027,3 +1027,14 @@ test("Removing and readding a resumed special item does not restore or transfer 
   expect(apiMocks.updateMoveRequest.mock.calls[1][1].photos).toEqual(request.currentVersion!.photos);
   expect(window.sessionStorage.getItem(anonymousDraftKey)).toBe("untouched-anonymous-draft");
 });
+
+test.each([["ApartmentMove", "איסוף ויעד"], ["SmallMove", "פריטים"]] as const)(
+  "a direct %s link opens the first relevant step without looking up guest requests",
+  async (requestType, title) => {
+    apiMocks.getCurrentUser.mockResolvedValue(null);
+    render(<CustomerRequestFlow initialRequestType={requestType} />);
+    expect(await screen.findByRole("heading", { name: title, exact: true })).toBeVisible();
+    await waitFor(() => expect(apiMocks.getCurrentUser).toHaveBeenCalled());
+    expect(apiMocks.getMyMoveRequests).not.toHaveBeenCalled();
+  },
+);

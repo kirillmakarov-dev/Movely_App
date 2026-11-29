@@ -1,0 +1,38 @@
+[
+  {
+    "id": 2030,
+    "he": "כניסה והרשמה",
+    "en": "Sign in or register",
+    "ru": "Вход и регистрация"
+  },
+  {
+    "id": 2031,
+    "he": "עזרה בגישה לחשבון",
+    "en": "Help accessing your account",
+    "ru": "Помощь со входом"
+  },
+  {
+    "id": 2032,
+    "he": "איך חוזרים לחשבון קיים",
+    "en": "Getting back into your account",
+    "ru": "Как вернуться в свой аккаунт"
+  },
+  {
+    "id": 2033,
+    "he": "היכנסו באמצעות אותו חשבון Google שבו נרשמתם. אם אין לכם גישה אליו, התחילו בשחזור החשבון ב-Google. לאחר השחזור חזרו לעמוד הכניסה של Movely.",
+    "en": "Use the Google account you originally registered with. If you cannot access it, recover the account with Google, then return to Movely to sign in.",
+    "ru": "Войдите через тот аккаунт Google, который вы использовали при регистрации. Если вы потеряли к нему доступ, пройдите восстановление в Google и вернитесь на страницу входа Movely."
+  },
+  {
+    "id": 2034,
+    "he": "שחזור חשבון Google",
+    "en": "Recover your Google account",
+    "ru": "Восстановить аккаунт Google"
+  },
+  {
+    "id": 2036,
+    "he": "אפשר לעיין בתנאי השימוש ובמדיניות הפרטיות לפני הכניסה. להרשמה נדרשים חשבון Google ושני אישורים נפרדים. אימות הטלפון מתבצע לפני פרסום בקשה.",
+    "en": "You can read the terms and privacy notice before signing in. To register, use your Google account and confirm both checkboxes. Phone verification is required before you publish a request.",
+    "ru": "Условия и политику конфиденциальности можно прочитать до входа. Для регистрации нужен аккаунт Google и два отдельных подтверждения. Телефон потребуется подтвердить перед публикацией заявки."
+  }
+]
