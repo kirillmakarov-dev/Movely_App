@@ -17,20 +17,20 @@ export default function ForMoversPage() {
     <>
       <SiteHeader />
       <main id="main-content">
-        <header className="page-hero bg-slate-950! text-white">
+        <header className="page-hero bg-sky-50!">
           <div className="site-container grid gap-10 lg:grid-cols-[1fr_380px] lg:items-end">
             <div>
-              <p className="eyebrow text-sky-300">נבנה לעסקים בתחום ההובלה</p>
+              <p className="eyebrow text-sky-800">נבנה לעסקים בתחום ההובלה</p>
               <h1 className="page-title">פחות זמן על עבודות לא מתאימות.</h1>
-              <p className="page-lead text-slate-300!">עיינו בבקשות הובלה מפורטות והתמקדו בעבודות שמתאימות לצוות, לאזור השירות וללוח הזמנים שלכם.</p>
+              <p className="page-lead text-slate-600!">עיינו בבקשות הובלה מפורטות והתמקדו בעבודות שמתאימות לצוות, לאזור השירות וללוח הזמנים שלכם.</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/mover/profile" className="button button-light button-large">יצירת פרופיל עסקי</Link>
-                <Link href="/auth" className="button button-large border-slate-600 text-white hover:border-sky-300">התחברות כמוביל</Link>
+                <Link href="/mover/profile" className="button button-primary button-large">יצירת פרופיל עסקי</Link>
+                <Link href="/auth" className="button button-secondary button-large">התחברות כמוביל</Link>
               </div>
             </div>
-            <div className="border-l border-slate-700 pl-6">
-              <p className="text-sm font-bold uppercase tracking-wider text-sky-300">לפני שמתחילים</p>
-              <p className="mt-3 leading-7 text-slate-300">הגישה לקטלוג דורשת עסק מאומת, טלפון מאומת ואישור תנאי השימוש העדכניים. אפשר לבדוק את זמינות ההרשמה בעמוד הפרופיל העסקי.</p>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <p className="text-sm font-bold uppercase tracking-wider text-sky-800">לפני שמתחילים</p>
+              <p className="mt-3 leading-7 text-slate-600">הגישה לקטלוג דורשת עסק מאומת, טלפון מאומת ואישור תנאי השימוש העדכניים. אפשר לבדוק את זמינות ההרשמה בעמוד הפרופיל העסקי.</p>
             </div>
           </div>
         </header>
@@ -40,9 +40,9 @@ export default function ForMoversPage() {
             <div className="section-heading"><p className="eyebrow">תהליך העבודה</p><h2>איך Movely עובד עבור מובילים</h2></div>
             <ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-2">
               {steps.map(([number, title, copy]) => (
-                <li key={number} className="min-h-64 bg-white p-7 list-none">
+                <li key={number} className="bg-white p-7 list-none">
                   <span className="text-sm font-bold tracking-widest text-sky-700">{number}</span>
-                  <h3 className="mt-12 text-2xl font-bold">{title}</h3>
+                  <h3 className="mt-4 text-2xl font-bold">{title}</h3>
                   <p className="mt-3 max-w-md leading-7 text-slate-600">{copy}</p>
                 </li>
               ))}

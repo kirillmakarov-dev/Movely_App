@@ -20,52 +20,46 @@ export default function HomePage() {
         <section className="home-hero" aria-labelledby="hero-heading">
           <div className="site-container hero-layout">
             <div className="hero-content">
-              <p className="eyebrow hero-eyebrow"><span /> מקום חדש. התחלה פשוטה.</p>
-              <h1 id="hero-heading" className="hero-title">הדרך לבית החדש.<br /><span>מתחילה כאן.</span></h1>
-              <p className="hero-copy">דירה שלמה או רק ספה אחת - תארו מה צריך להעביר, מאיפה ולאן. אנחנו נעזור לכם לעשות סדר בפרטים, צעד אחר צעד.</p>
-              <div className="hero-actions">
-                <Link href="/request/new" className="button button-primary button-large">מתחילים את הבקשה <Icon name="arrow" /></Link>
-                <Link href="#how-it-works" className="button button-secondary button-large">איך זה עובד?</Link>
+              <p className="hero-location">תכנון הובלות בישראל</p>
+              <h1 id="hero-heading" className="hero-title">מה תרצו להעביר?</h1>
+              <p className="hero-copy">בחרו סוג הובלה כדי להכין רשימת פריטים, מסלול ותאריך. אפשר להתחיל בלי להירשם.</p>
+              <div id="move-types" className="move-options">
+                <Link href="/request/new/apartment" className="move-option">
+                  <span className="choice-icon"><Icon name="house" /></span>
+                  <span><strong>דירה או בית</strong><small>רהיטים, ארגזים ושירותי אריזה</small></span>
+                  <Icon name="arrow" />
+                </Link>
+                <Link href="/request/new/small-move" className="move-option">
+                  <span className="choice-icon"><Icon name="box" /></span>
+                  <span><strong>פריט אחד או כמה פריטים</strong><small>ספה, מקרר או כמה ארגזים</small></span>
+                  <Icon name="arrow" />
+                </Link>
               </div>
-              <ul className="hero-benefits" aria-label="לפני שמתחילים">
-                <li><Icon name="check" /> מתחילים בלי להירשם</li>
-                <li><Icon name="check" /> בקצב שלכם</li>
-              </ul>
-              <p className="preview-notice"><strong>גרסת היכרות</strong> אפשר להכיר את התהליך. השירות עדיין לא פתוח להזמנות.</p>
+              <p className="preview-notice"><strong>גרסת היכרות</strong> אפשר להכין טיוטה. הזמנת הובלה עדיין אינה זמינה.</p>
             </div>
             <figure className="hero-figure">
               <div className="hero-image-wrap">
-                <Image src="/images/moving-day.png" alt="המחשה של שני מובילים הנושאים ארגז בדירה מוארת, לצד ספה ועציצים" fill sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 75vw, 560px" preload className="hero-image" />
-                <div className="hero-image-note"><span className="icon-tile"><Icon name="house" /></span><div><strong>כל מעבר הוא התחלה</strong><span>נתחיל מהפרטים הקטנים.</span></div></div>
+                <Image src="/images/moving-day.webp" alt="המחשה של שני מובילים הנושאים ארגז בדירה מוארת, לצד ספה ועציצים" fill sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 75vw, 560px" preload className="hero-image" />
               </div>
               <figcaption>תמונת המחשה שנוצרה באמצעות בינה מלאכותית.</figcaption>
             </figure>
           </div>
         </section>
 
-        <section id="move-types" className="section-block" aria-labelledby="types-heading">
+        <section className="section-block preparation-section" aria-labelledby="prepare-heading">
           <div className="site-container">
-            <div className="section-heading"><p className="eyebrow">מוצאים את המסלול שלכם</p><h2 id="types-heading">מה מעבירים היום?</h2><p>בחרו את סוג ההובלה. נציג רק את הפרטים שמתאימים לכם.</p></div>
-            <div className="category-grid">
-              <Link href="/request/new/apartment" className="move-choice move-choice-apartment">
-                <div className="move-choice-top"><span className="choice-icon"><Icon name="house" /></span><span className="choice-tag">לבית כולו</span></div>
-                <h3>עוברים דירה</h3><p>רהיטים, ארגזים וכל מה שהופך דירה לבית.</p>
-                <span className="choice-detail">דירה או בית · תכולה · שירותים נוספים</span>
-                <span className="choice-action">מתחילים בקשה להובלת דירה <Icon name="arrow" /></span>
-              </Link>
-              <Link href="/request/new/small-move" className="move-choice move-choice-small">
-                <div className="move-choice-top"><span className="choice-icon"><Icon name="box" /></span><span className="choice-tag">גם לפריט אחד</span></div>
-                <h3>מעבירים כמה דברים</h3><p>ספה חדשה, מקרר, שולחן או כמה ארגזים.</p>
-                <span className="choice-detail">פריט אחד או יותר · בלי טופס של דירה שלמה</span>
-                <span className="choice-action">מתחילים בקשה להובלה קטנה <Icon name="arrow" /></span>
-              </Link>
-            </div>
+            <h2 id="prepare-heading">מה כדאי להכין מראש</h2>
+            <dl className="prepare-list">
+              <div><dt>מסלול וגישה</dt><dd>רשמו את יישובי המוצא והיעד, הקומות והאם יש מעלית בכל בניין.</dd></div>
+              <div><dt>תכולה ושירותים</dt><dd>ספרו ארגזים ופריטים גדולים. ציינו אם צריך אריזה, פירוק או הרכבה.</dd></div>
+              <div><dt>תאריך ותקציב</dt><dd>בחרו תאריך וציינו עד כמה הוא גמיש. אפשר להשאיר את התקציב פתוח.</dd></div>
+            </dl>
           </div>
         </section>
 
         <section id="how-it-works" className="section-block process-section" aria-labelledby="process-heading">
           <div className="site-container">
-            <div className="section-heading"><p className="eyebrow">ברור מההתחלה</p><h2 id="process-heading">צעד קטן. פחות בלגן.</h2><p>כך ייראה התהליך כשהשירות ייפתח להזמנות.</p></div>
+            <div className="section-heading"><h2 id="process-heading">מהטיוטה ועד הפרסום</h2><p>כך ייראה התהליך כשהשירות ייפתח להזמנות.</p></div>
             <ol className="process-grid mt-10">
               <li><span>01</span><h3>מספרים מה צריך להעביר</h3><p>מוסיפים פריטים, כתובות ותאריך. אפשר לחזור ולתקן לפני הפרסום.</p></li>
               <li><span>02</span><h3>בודקים ומפרסמים</h3><p>עוברים על הפרטים ומאמתים את הטלפון. לפני הפרסום יוסבר מי יוכל לקבל את פרטי הקשר.</p></li>
@@ -74,20 +68,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section-block" aria-labelledby="clarity-heading">
-          <div className="site-container clarity-panel">
-            <div><span className="icon-tile"><Icon name="shield" /></span><p className="eyebrow mt-6">יודעים מה השלב הבא</p><h2 id="clarity-heading">הפרטים שלכם.<br />הבחירות שלכם.</h2></div>
-            <div className="clarity-list">
-              <div><Icon name="check" /><div><h3>רואים הכול לפני הפרסום</h3><p>מסך סיכום מאפשר לבדוק את המסלול, התכולה והתאריך לפני שממשיכים.</p></div></div>
-              <div><Icon name="check" /><div><h3>לא חייבים לדעת הכול מראש</h3><p>אפשר לציין שהתקציב אינו ידוע ולהוסיף הערות על מה שחשוב לכם.</p></div></div>
-              <div><Icon name="check" /><div><h3>מסכמים את ההובלה במפורש</h3><p>יצירת בקשה אינה תשלום או התחייבות להזמין מוביל. את פרטי השירות מסכמים בנפרד.</p></div></div>
-            </div>
-          </div>
-        </section>
-
         <section id="questions" className="section-block faq-section" aria-labelledby="faq-heading">
           <div className="site-container faq-layout">
-            <div className="section-heading"><p className="eyebrow">קצת סדר, לפני שמתחילים</p><h2 id="faq-heading">שאלות שעולות<br />לפני מעבר</h2><p>תשובות קצרות, בלי מילים מסובכות.</p><Icon name="help" className="faq-icon" /></div>
+            <div className="section-heading"><h2 id="faq-heading">שאלות נפוצות</h2><Link href="/help" className="inline-link">לעזרה נוספת</Link></div>
             <div className="faq-list">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
           </div>
         </section>
@@ -95,7 +78,7 @@ export default function HomePage() {
         <section className="mover-callout">
           <div className="site-container mover-callout-layout">
             <span className="mover-callout-icon"><Icon name="truck" /></span>
-            <div><p className="eyebrow">הצד השני של הדרך</p><h2>יש לכם עסק להובלות?</h2><p>הכירו את אזור העבודה שאנחנו בונים למובילים, עם בקשות מסודרות לפי מסלול וסוג הובלה.</p></div>
+            <div><h2>יש לכם עסק להובלות?</h2><p>הכירו את אזור העבודה שאנחנו בונים למובילים, עם בקשות מסודרות לפי מסלול וסוג הובלה.</p></div>
             <Link href="/for-movers" className="button button-light button-large">מידע למובילים <Icon name="arrow" /></Link>
           </div>
         </section>

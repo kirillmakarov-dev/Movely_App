@@ -1,4 +1,3 @@
-import { Noto_Sans_Hebrew } from "next/font/google";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
@@ -7,17 +6,11 @@ import LanguageSwitcher, { LanguageProvider } from "@/components/LanguageSwitche
 import type { Locale } from "@/lib/locale";
 
 const metadataCopy = {
-  he: { title: "Movely - הובלות בראש שקט", description: "תארו את ההובלה והתחברו למובילים מתאימים דרך Movely.", image: "Movely, שירות לתכנון הובלה" },
-  en: { title: "Movely - Moving made clearer", description: "Describe your move and connect with suitable movers through Movely.", image: "Movely moving service" },
-  ru: { title: "Movely - Переезд без лишних хлопот", description: "Опишите переезд и найдите подходящих перевозчиков с Movely.", image: "Movely, сервис для организации переезда" },
+  he: { title: "Movely - הובלות בראש שקט", description: "הכינו בקשת הובלה בישראל לדירה שלמה או לפריטים בודדים.", image: "Movely, שירות לתכנון הובלה" },
+  en: { title: "Movely - Moving made clearer", description: "Plan a home move or a furniture delivery in Israel. Prepare your route, inventory and moving date.", image: "Movely moving service" },
+  ru: { title: "Movely - Переезд без лишних хлопот", description: "Подготовьте заявку на квартирный переезд или перевозку отдельных вещей в Израиле. Укажите маршрут, список вещей и дату.", image: "Movely, сервис для организации переезда" },
 };
 function requestLocale(value: string | null): Locale { return value === "en" || value === "ru" ? value : "he"; }
-
-const hebrewFont = Noto_Sans_Hebrew({
-  subsets: ["hebrew", "latin"],
-  display: "swap",
-  variable: "--font-hebrew",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const headerList = await headers();
@@ -63,7 +56,7 @@ export default async function RootLayout({
   const locale = requestLocale(requestHeaders.get("x-movely-locale"));
   const currentPath = requestHeaders.get("x-movely-path") ?? "/";
   return (
-    <html lang={locale} dir={locale === "he" ? "rtl" : "ltr"} className={`h-full ${hebrewFont.variable}`}>
+    <html lang={locale} dir={locale === "he" ? "rtl" : "ltr"} className="h-full">
       <body className="min-h-full text-slate-950">
         <LanguageProvider currentLocale={locale} currentPath={currentPath}>
           <div className="locale-bar"><div className="site-container"><LanguageSwitcher /></div></div>

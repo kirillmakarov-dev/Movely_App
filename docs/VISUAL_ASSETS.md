@@ -6,7 +6,7 @@
 - Repository asset: `apps/web/public/images/moving-day.png`.
 - Purpose: homepage conceptual moving scene, centrally composed for responsive crops.
 - Treatment: AI-generated illustration with visible Hebrew disclosure; does not represent a real team or real customer job.
-- Delivery: Next Image responsive optimization; source retained for future use.
+- Delivery: the homepage loads a 1402 × 1122 WebP derivative (154,336 bytes) through Next Image. The PNG is retained as the source.
 
 Prompt:
 

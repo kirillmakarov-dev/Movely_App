@@ -18,7 +18,7 @@ A clear Hebrew-first moving-services website for adults with varying digital con
 | Reassurance panel | #eaf1ee |
 | Border | #dce3e9 |
 
-Typography: Noto Sans Hebrew, variable, Hebrew + Latin, self-hosted through Next font. Body text 16px minimum; hero copy 18px. Avoid all-caps Hebrew and letter-spacing that reduces readability. Line-height 1.7–1.85 for explanatory text. Headings fluid, never clipped.
+Typography: Noto Sans Hebrew, variable, Hebrew + Latin, served from the licensed font in `public/fonts`. Body text 16px minimum; hero copy 18px. Avoid all-caps Hebrew and letter-spacing that reduces readability. Line-height 1.7–1.85 for explanatory text. Headings fluid, never clipped.
 
 ## Layout and interactions
 
@@ -34,7 +34,7 @@ Typography: Noto Sans Hebrew, variable, Hebrew + Latin, self-hosted through Next
 
 ## Media
 
-`public/images/moving-day.png`: AI-generated conceptual scene, not a photograph of an actual Movely team. Display its illustration disclosure. Use Next Image with fill, sizes, reserved aspect-ratio and preload for the hero. See `docs/VISUAL_ASSETS.md` at repository root for provenance.
+`public/images/moving-day.png`: AI-generated conceptual scene, not a photograph of an actual Movely team. Display its illustration disclosure. Serve the WebP derivative using Next Image with fill, sizes, reserved aspect-ratio and preload for the hero. See `docs/VISUAL_ASSETS.md` at repository root for provenance.
 
 ## Outstanding release work
 
