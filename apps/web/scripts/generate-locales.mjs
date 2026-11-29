@@ -78,6 +78,11 @@ export function generateLocales() {
   for(const locale of ['en','ru']) {
     for(const file of sourceFiles) {
       const relative=path.relative(src,file).replaceAll('\\','/');
+      // Anonymous drafts keep one storage adapter and schema across language changes.
+      if (relative === 'features/request-flow/local-draft.ts') {
+        write(path.join(src, 'localized', locale, relative), 'export * from "@/features/request-flow/local-draft";\n');
+        continue;
+      }
       const source=fs.readFileSync(file,'utf8');
       function translateJson(value) {
         if(typeof value === 'string') {

@@ -1,0 +1,62 @@
+[
+  {
+    "id": 2050,
+    "he": "מידע בפרופיל עסקי",
+    "en": "Business profile data",
+    "ru": "Данные профиля перевозчика"
+  },
+  {
+    "id": 2051,
+    "he": "כדי לבקש גישה לקטלוג, נציג העסק מוסר את שם העסק, מספר הרישום, הכתובת הרשומה, שמו, אזורי השירות ואישור שהוא מוסמך לייצג את העסק. פרטים אלה נחוצים לבדיקת הבקשה. אפשר להמשיך להשתמש בחשבון כלקוח בלי ליצור פרופיל עסקי.",
+    "en": "To apply for catalogue access, the representative provides the business name, registration number, registered address, their name, service areas and confirmation of their authority. The team needs these details to review the application. You can keep using your customer account without a business profile.",
+    "ru": "Для доступа к каталогу представитель указывает название, регистрационный номер и адрес бизнеса, своё имя и зоны обслуживания, а также подтверждает полномочия. Эти сведения нужны команде для проверки заявки. Клиентским аккаунтом можно пользоваться без бизнес-профиля."
+  },
+  {
+    "id": 2052,
+    "he": "צוות הבדיקה יכול לעיין בפרטים שנשלחו ולשמור החלטה, הודעה לנציג, הערות פנימיות ותיעוד של הפרטים שנבדקו. הנציג רואה את מצב הבקשה ואת ההודעה המיועדת לו. לשאלות על עיון או תיקון ניתן לפתוח פנייה אישית כאשר קבלת הפניות זמינה.",
+    "en": "Review staff can see the submission and record a decision, a message for the representative, internal notes and a snapshot of the details reviewed. The representative sees the status and the message addressed to them. When support intake is open, a private request can be used to ask about access or correction.",
+    "ru": "Команда проверки видит заявку и может сохранить решение, сообщение представителю, внутренние заметки и копию проверенных сведений. Представитель видит статус и адресованное ему сообщение. Когда приём обращений открыт, через личное обращение можно запросить доступ к данным или их исправление."
+  },
+  {
+    "id": 2053,
+    "he": "פרטי העסק משמשים לבדיקה ידנית של הבקשה. אפשר להשתמש בחשבון כלקוח בלי להגיש אותם.",
+    "en": "These details are used to review your business application. You can use your customer account without submitting them.",
+    "ru": "Эти данные нужны для ручной проверки заявки бизнеса. Клиентским аккаунтом можно пользоваться и без их отправки."
+  },
+  {
+    "id": 2054,
+    "he": "כיצד נשמרים פרטי העסק (בלשונית חדשה)",
+    "en": "How business data is handled (opens in a new tab)",
+    "ru": "Как используются данные бизнеса (в новой вкладке)"
+  },
+  {
+    "id": 2055,
+    "he": "גרסה זו מסבירה אילו נתונים נאספים בפרופיל העסקי, מי בודק אותם ומה נשמר לאחר הבדיקה.",
+    "en": "This version explains which business details are collected, who reviews them and what is recorded after review.",
+    "ru": "Эта версия объясняет, какие данные собираются в профиле перевозчика, кто их проверяет и что сохраняется после проверки."
+  },
+  {
+    "id": 2056,
+    "he": "גרסאות קודמות",
+    "en": "Previous versions",
+    "ru": "Прежние версии"
+  },
+  {
+    "id": 2057,
+    "he": "· עודכן בתאריך",
+    "en": "· Updated on",
+    "ru": "· Дата обновления"
+  },
+  {
+    "id": 2058,
+    "he": "זו גרסת היכרות. בקשה לפרופיל עסקי עוברת בדיקה ידנית כאשר השירות זמין. רכישת גישה לפרטי לקוח, תשלומים ומנויים עדיין אינם פתוחים. התמונה באתר היא להמחשה.",
+    "en": "This is a preview. Business applications are reviewed manually when the service is available. Contact purchases, payments and subscriptions are not yet open. The image on the site is illustrative.",
+    "ru": "Это ознакомительная версия. Когда сервис доступен, заявки перевозчиков проходят ручную проверку. Покупка контактов, платежи и подписки пока закрыты. На сайте используется иллюстрация."
+  },
+  {
+    "id": 2059,
+    "he": "יש למסור פרטים נכונים, להשתמש בחשבון שבשליטתכם ולשמור קודי אימות בסוד. נציג המגיש פרופיל עסקי חייב להיות מוסמך לייצג את העסק.",
+    "en": "Provide accurate details, use an account you control and keep verification codes private. A representative submitting a profile must be authorised to act for the business.",
+    "ru": "Указывайте достоверные сведения, используйте собственный аккаунт и храните коды подтверждения в тайне. Представитель, подающий бизнес-профиль, должен иметь полномочия действовать от имени бизнеса."
+  }
+]

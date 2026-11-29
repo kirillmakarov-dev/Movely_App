@@ -4,7 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { UI_LOCALE } from "@/lib/locale";
 
 export type InformationSection = { id: string; title: string; paragraphs: string[]; bullets?: string[]; links?: { href: string; label: string }[] };
-export type InformationDocument = { title: string; introduction: string; version?: string; draft?: boolean; sections: InformationSection[] };
+export type InformationDocument = { title: string; introduction: string; version?: string; updatedOn?: string; draft?: boolean; sections: InformationSection[] };
 
 export default function InformationPage({ document, currentHref }: { document: InformationDocument; currentHref?: "/privacy" | "/terms" }) {
   return <>
@@ -12,10 +12,10 @@ export default function InformationPage({ document, currentHref }: { document: I
     <main id="main-content" tabIndex={-1} className="site-container information-page">
       <header className="information-intro">
         <Link href="/" className="inline-link">חזרה לדף הבית</Link>
-        <p className="eyebrow">Movely · מידע ברור, לפני שממשיכים</p>
+
         <h1>{document.title}</h1>
         <p>{document.introduction}</p>
-        {document.version && <p className="document-version">גרסה <bdi>{document.version}</bdi> · עודכן ב־29.10.2026</p>}
+        {document.version && <p className="document-version">גרסה <bdi>{document.version}</bdi>{document.updatedOn && <> · עודכן בתאריך <time dateTime={document.updatedOn}>{new Intl.DateTimeFormat(UI_LOCALE, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(document.updatedOn))}</time></>}</p>}
       </header>
       {currentHref && (UI_LOCALE as string) !== "he" && <p className="document-notice">תרגום לעיון בלבד. הנוסח ההיסטורי המקורי נשמר בעברית, והתרגום אינו משנה הסכמות קודמות.</p>}
       {currentHref && <aside className="document-notice" aria-label="גרסה קודמת"><strong>גרסה קודמת - אינה הנוסח העדכני</strong><p>המסמך נשמר כדי לאפשר לעיין בנוסח שהיה זמין בעבר. הוא אינו משנה הסכמות שכבר נרשמו.</p><Link href={currentHref} className="inline-link">מעבר לנוסח העדכני</Link></aside>}

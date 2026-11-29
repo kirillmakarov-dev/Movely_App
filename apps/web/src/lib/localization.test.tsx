@@ -111,7 +111,7 @@ test.each([[EnglishHome,"en"],[RussianHome,"ru"]] as const)("public home renders
 
 test.each([[EnglishInfo,enPrivacy],[EnglishInfo,enTerms],[RussianInfo,ruPrivacy],[RussianInfo,ruTerms]] as const)("current legal drafts retain their version and caveats in translation", (Info, document) => {
   const html=renderToStaticMarkup(<Info document={document} />);
-  expect(html).toContain("draft-2026-10-29-v2");
+  expect(html).toContain("draft-2026-11-29");
   expect(document.draft).toBe(true);
   expect(withoutLanguageControls(html)).not.toMatch(/[\u0590-\u05ff\u2013\u2014]/);
 });
