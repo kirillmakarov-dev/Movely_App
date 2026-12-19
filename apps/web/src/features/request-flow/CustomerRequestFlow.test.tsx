@@ -553,10 +553,16 @@ test("WIZARD-014 Active request limit error is handled.", async () => {
   expect(screen.getByText(/ACTIVE_REQUEST_LIMIT_REACHED/i)).toBeInTheDocument();
 });
 
-test("WIZARD-015 Entry and resume headings remain available after a viewport change.", async () => {
+test("Anonymous visitors see local draft controls without an empty account history", async () => {
+  await renderApp();
+  expect(screen.getByRole("checkbox", { name: /לשמור טיוטה בכרטיסייה הזאת/ })).toBeVisible();
+  expect(screen.queryByRole("heading", { name: /המשך בקשה/i })).not.toBeInTheDocument();
+});
+
+test("WIZARD-015 Entry and resume headings remain available to account holders after a viewport change.", async () => {
   window.innerWidth = 375;
   window.dispatchEvent(new Event("resize"));
-  await renderApp();
+  await renderApp({ user: makeUser() });
 
   expect(screen.getByText(/יוצרים בקשת הובלה תוך דקות/i)).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: /המשך בקשה/i })).toBeInTheDocument();

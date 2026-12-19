@@ -20,7 +20,18 @@ export async function getAuthCapabilities(signal?: AbortSignal) {
 export type Locality = { code: string; name: string };
 
 export async function getLocalities(signal?: AbortSignal): Promise<Locality[]> {
-  const result = await requestJson<unknown>("/api/v1/localities", { method: "GET", signal });
+  let result: unknown;
+  try {
+    result = await requestJson<unknown>("/api/v1/localities", { method: "GET", signal });
+  } catch (error) {
+    // A standalone preview can serve the same public catalog without the API.
+    // Keep aborts, permission failures and invalid payloads visible to the caller.
+    if (signal?.aborted || !(error instanceof TypeError ||
+      (error instanceof MovelyApiError && (error.status === 404 || error.status >= 500)))) throw error;
+    const backup = await fetch("/localities-2026-10-25.json", { credentials: "omit", signal });
+    if (!backup.ok) throw error;
+    result = await backup.json();
+  }
   const codes = new Set<string>();
   if (!Array.isArray(result) || result.length === 0 || result.length > 10_000) {
     throw new MovelyApiError("רשימת היישובים אינה זמינה כרגע.", { errorCode: "LOCALITIES_INVALID_RESPONSE", status: 0 });

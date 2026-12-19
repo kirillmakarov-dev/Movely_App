@@ -15,6 +15,10 @@ const LanguageContext = createContext({ currentLocale: "he" as Locale, currentPa
 export function LanguageProvider({ currentLocale, currentPath, children }: { currentLocale: Locale; currentPath: string; children: ReactNode }) {
   return <LanguageContext.Provider value={{ currentLocale, currentPath }}>{children}</LanguageContext.Provider>;
 }
+export function useCurrentPage() {
+  return languageHref(useContext(LanguageContext).currentPath.split(/[?#]/)[0], "he");
+}
+
 function subscribe(update: () => void) {
   window.addEventListener("hashchange", update);
   window.addEventListener("popstate", update);

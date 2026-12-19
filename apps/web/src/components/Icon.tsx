@@ -1,7 +1,11 @@
 import type { ReactNode, SVGProps } from "react";
 
-type IconName = "arrow" | "house" | "box" | "shield" | "check" | "truck" | "menu" | "close" | "help" | "pin" | "info" | "user" | "globe";
+type IconName = "arrow" | "house" | "box" | "shield" | "check" | "truck" | "menu" | "close" | "help" | "pin" | "info" | "user" | "globe"
+  | "sofa" | "fridge" | "washer";
 const paths: Record<IconName, ReactNode> = {
+  sofa: <path d="M4 10V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3m-14 4h12v-2a2 2 0 0 1 4 0v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4a2 2 0 0 1 4 0v2Zm-1 5v2m14-2v2" />,
+  fridge: <><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M5 10h14m-10-5v2m0 6v3" /></>,
+  washer: <><rect x="4" y="2" width="16" height="20" rx="3"/><circle cx="12" cy="14" r="5"/><path d="M8 6h3m5 0h.1M8 14q1.5-1.5 4 0t4 0" /></>,
   pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" /></>,
   info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2" /></>,
   user: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0" /></>,

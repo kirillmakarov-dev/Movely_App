@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/manrope";
 @import "./welcome.css";
+@import "./workspace.css";
 
 @theme {
   --color-sky-50: #f0f3ff;
@@ -238,12 +239,20 @@ button:disabled { cursor: not-allowed; }
   .mobile-actions, .mobile-navigation { display: none; }
 }
 @media (max-width: 359px) {
-  .header-layout { gap: .5rem; }
+  .header-layout { gap: .35rem; }
+  .header-controls { gap: .35rem; }
+  .language-trigger { padding-inline: .5rem; gap: .32rem; }
   .brand-mark { font-size: 1.35rem; gap: .3rem; }
   .brand-symbol { width: 28px; height: 32px; }
   .mobile-actions > .button { padding-inline: .55rem; }
   .language-trigger svg:first-child { display: none; }
 
+}
+
+@media (max-width: 410px) {
+  .header-layout .brand-mark { gap: .35rem; font-size: 1.48rem; }
+  .header-layout .brand-symbol { width: 32px; height: 32px; }
+  .site-header .header-layout { min-height: 68px; }
 }
 
 /* Readable information and policy pages. */
@@ -302,9 +311,6 @@ button:disabled { cursor: not-allowed; }
 .first-visit :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 34rem) { .first-visit-inner { column-gap: .4rem; } .first-visit-inner > span:first-child { flex: 1 1 9rem; } }
 
-.quick-items { display: flex; flex-wrap: wrap; gap: .5rem; }
-.quick-items button { display: inline-flex; align-items: center; gap: .4rem; min-height: 46px; padding: .45rem .9rem; color: var(--brand); font-weight: 650; background: #f1f7fa; border: 1px solid #c6d8e1; border-radius: .75rem; cursor: pointer; }
-.quick-items button:hover { background: #e5f1f7; }
 .small-item-measures > summary { min-height: 46px; padding-block: .65rem; font-weight: 600; cursor: pointer; }
 
 .mover-message { border-block: 1px solid var(--line); margin-block-start: 1.25rem; }

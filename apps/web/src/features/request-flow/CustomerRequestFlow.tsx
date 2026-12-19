@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import Link from "@/components/SafeLink";
 import PolicyConsentFields, { emptyPolicyChoice, policyPayload } from "@/components/PolicyConsentFields";
 import { LEGAL_DRAFT_VERSION } from "@/lib/legal-content";
@@ -72,6 +73,14 @@ const dateFormatter = new Intl.DateTimeFormat("he-IL", {
 
 function emptyString(value: string | null | undefined) {
   return value?.trim() ?? "";
+}
+
+function routeLabel(from?: string | null, to?: string | null) {
+  return <span className="trip-route">
+    <bdi>{emptyString(from) || "איסוף"}</bdi>
+    <Icon name="arrow" width="18" height="18" />
+    <bdi>{emptyString(to) || "יעד"}</bdi>
+  </span>;
 }
 
 function preferredTimeLabel(value: PreferredMoveTime | null | undefined) {
@@ -695,6 +704,7 @@ export default function CustomerRequestFlow({
                     : "border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50"
                 }`}
               >
+                <Icon className="mb-3" name={option.value === "SmallMove" ? "box" : "house"} />
                 <p className="text-lg font-semibold">{option.title}</p>
                 <p className={`mt-2 text-sm leading-6 ${selected ? "text-slate-200" : "text-slate-600"}`}>
                   {option.description}
@@ -719,11 +729,11 @@ export default function CustomerRequestFlow({
     const cityProps = fieldProps(`${prefix}.city`);
     return (
       <fieldset className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm">
-        <legend className="px-2 text-sm font-semibold text-slate-900">{title}</legend>
+        <legend className="address-label"><Icon name="pin" width="19" height="19" />{title}</legend>
         {mode !== "access" && <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="space-y-2">
             {renderInputLabel("עיר (חובה לפרסום)", "השתמשו בשם העיר המדויק במסלול ההובלה.")}
-            <input {...cityProps}
+            <input {...cityProps} dir="auto"
               aria-label={`${title} עיר`}
               aria-required="true"
               aria-describedby={[cityProps["aria-describedby"], `${localityListId}-hint`].filter(Boolean).join(" ")}
@@ -742,7 +752,7 @@ export default function CustomerRequestFlow({
           </label>
           <label className="space-y-2">
             {renderInputLabel("כתובת מדויקת (חובה לפרסום)", "רחוב, מספר בית ודירה, אם יש.")}
-            <input {...fieldProps(`${prefix}.exactAddress`)}
+            <input {...fieldProps(`${prefix}.exactAddress`)} dir="auto"
               aria-label={`${title} כתובת מדויקת`}
               aria-required="true"
               autoComplete={`section-${prefix} street-address`}
@@ -901,7 +911,7 @@ export default function CustomerRequestFlow({
       <div className="space-y-4">
         <div className="quick-items" role="group" aria-label="הוספה מהירה">
           {QUICK_ITEMS.map(preset => <button type="button" key={preset.label} onClick={() => add(preset)}>
-            <span aria-hidden="true">+</span> {preset.label}
+            <Icon name={preset.icon} />{preset.label}<span aria-hidden="true">+</span>
           </button>)}
         </div>
         {form.smallMoveItems.map((item, index) => (
@@ -1562,7 +1572,7 @@ export default function CustomerRequestFlow({
         />
         <SummarySection
           title="מסלול"
-          value={`${emptyString(pickup?.city)} → ${emptyString(destination?.city)}`.trim()}
+          value={routeLabel(pickup?.city, destination?.city)}
           detail={`איסוף ${emptyString(pickup?.exactAddress)} · יעד ${emptyString(destination?.exactAddress)}`}
         />
         <SummarySection
@@ -1755,9 +1765,9 @@ export default function CustomerRequestFlow({
       case "route":
         return (
           <div className="space-y-4">
-            <LocalitySuggestions id={localityListId} />
             {renderRouteFields("pickup", "איסוף", "combined")}
             {renderRouteFields("destination", "יעד", "combined")}
+            <LocalitySuggestions id={localityListId} />
           </div>
         );
       case "contents":
@@ -1791,7 +1801,6 @@ export default function CustomerRequestFlow({
 
   const formStepCount = publishedMode ? steps.length : steps.length - 1;
   const progressStep = Math.min(stepIndex + 1, formStepCount);
-  const progressPercent = (progressStep / formStepCount) * 100;
   const progressLabel = stepIndex === publishStepIndex ? "הבקשה פורסמה" : `שלב ${progressStep} מתוך ${formStepCount}`;
 
   if (publishedMode && publishedEdit.phase !== "ready") {
@@ -1863,13 +1872,11 @@ export default function CustomerRequestFlow({
       <SiteHeader />
       <main id="main-content" className="site-container request-flow-page py-6 sm:py-10" tabIndex={-1} data-language-guard>
         <header className="request-flow-intro mb-6 max-w-3xl">
-          <Link href="/" className="inline-link mt-0">&larr; חזרה לדף הבית</Link>
+          <Link href="/" className="inline-link mt-0"><Icon name="arrow" width="18" height="18" />חזרה לדף הבית</Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">
             {publishedMode ? "עריכת בקשה שפורסמה" : "יוצרים בקשת הובלה תוך דקות."}
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-            {publishedMode ? "השינויים נשארים בעמוד בלבד. מעבר בין השלבים אינו שומר דבר; בסיום תבדקו את כל הפרטים ותאשרו שמירת גרסה חדשה." : "ספרו למובילים מה צריך להעביר, לאן ומתי. לאחר ההתחברות הטיוטה נשמרת תוך כדי ההתקדמות."}
-          </p>
+          {publishedMode && <p className="mt-4 max-w-2xl leading-7 text-slate-600">השינויים נשארים בעמוד בלבד. מעבר בין השלבים אינו שומר דבר; בסיום תבדקו את כל הפרטים ותאשרו שמירת גרסה חדשה.</p>}
         </header>
 
       <section className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -1889,11 +1896,9 @@ export default function CustomerRequestFlow({
             </div>
 
             <div className="mt-4">
-              <div role="progressbar" aria-label="התקדמות בשלבי הבקשה" aria-valuemin={1} aria-valuemax={formStepCount} aria-valuenow={progressStep} aria-valuetext={progressLabel} className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full rounded-full bg-sky-700 transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
+              <div role="progressbar" aria-label="התקדמות בשלבי הבקשה" aria-valuemin={1} aria-valuemax={formStepCount} aria-valuenow={progressStep} aria-valuetext={progressLabel} className="step-progress">
+                {steps.slice(0, formStepCount).map((step, index) =>
+                  <span key={step.key} data-reached={index < progressStep} />)}
               </div>
             </div>
 
@@ -1929,7 +1934,7 @@ export default function CustomerRequestFlow({
               <fieldset disabled={workflowBusy || editLocked} className="min-w-0">{renderStepBody()}</fieldset>
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="wizard-actions">
               <button
                 type="button"
                 onClick={handleBack}
@@ -1961,6 +1966,7 @@ export default function CustomerRequestFlow({
                       : stepIndex === publishStepIndex
                         ? "בקשה חדשה"
                         : "המשך")}
+                  {!workflowBusy && stepIndex < accountStepIndex && !publishedMode && <Icon name="arrow" width="20" height="20" />}
                 </button>
                 <span className="max-w-sm text-sm text-slate-500 sm:text-right" aria-live="polite">{publishedMode ? publishedEdit.busy ? "אל תסגרו את העמוד עד לקבלת אישור." : "השינויים נשארים בעמוד עד לשמירה הסופית." : statusText}</span>
               </div>
@@ -1991,7 +1997,7 @@ export default function CustomerRequestFlow({
             )}
           </div>
 
-          {initialRequestId === null ? <section
+          {initialRequestId === null ? user && <section
             id="request-list"
             className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6"
           >
@@ -2042,7 +2048,8 @@ export default function CustomerRequestFlow({
 
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="request-overview">
+              <Icon name={form.requestType === "SmallMove" ? "box" : "house"} />
               <p className="eyebrow">הבקשה שלכם</p>
               <h2 className="mt-2 text-xl font-bold text-slate-950">
                 {form.requestType ? formatRequestType(form.requestType) : "הובלה חדשה"}
@@ -2052,7 +2059,7 @@ export default function CustomerRequestFlow({
                   label="מסלול"
                   value={
                     form.pickup.city || form.destination.city
-                      ? `${emptyString(form.pickup.city)} → ${emptyString(form.destination.city)}`
+                      ? routeLabel(form.pickup.city, form.destination.city)
                       : "הוסיפו מסלול"
                   }
                 />
@@ -2066,7 +2073,7 @@ export default function CustomerRequestFlow({
                 />
                 <StatRow
                   label="מצב שמירה"
-                  value={publishedMode ? publishedEdit.dirty ? "שינויים בעמוד בלבד" : "ללא שינויים מקומיים" : activeRequest ? "טיוטה נשמרה" : user ? "מוכנים לשמירה" : "התחברו כדי לשמור"}
+                  value={publishedMode ? publishedEdit.dirty ? "שינויים בעמוד בלבד" : "ללא שינויים מקומיים" : activeRequest ? "טיוטה נשמרה" : user ? "מוכנים לשמירה" : rememberDraft && !draftSaveFailed ? "בכרטיסייה זו" : "בעמוד זה בלבד"}
                 />
               </dl>
             </div>
@@ -2085,19 +2092,19 @@ function SummarySection({
   detail,
 }: {
   title: string;
-  value: string;
+  value: React.ReactNode;
   detail?: string;
 }) {
   return (
     <div className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm">
       <p className="text-sm font-semibold text-slate-500">{title}</p>
-      <p className="mt-2 text-base font-semibold text-slate-950">{value || "Not set"}</p>
+      <p className="mt-2 text-base font-semibold text-slate-950">{value || "טרם צוין"}</p>
       {detail ? <p className="mt-1 text-sm leading-6 text-slate-600">{detail}</p> : null}
     </div>
   );
 }
 
-function StatRow({ label, value }: { label: string; value: string }) {
+function StatRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-slate-100 py-3 last:border-0">
       <dt className="text-sm text-slate-500">{label}</dt>

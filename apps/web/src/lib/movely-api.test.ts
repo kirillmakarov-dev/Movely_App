@@ -28,6 +28,14 @@ test.each([
   await expect(api.getLocalities()).rejects.toMatchObject({ errorCode: "LOCALITIES_INVALID_RESPONSE" });
 });
 
+test("a web-only deployment uses a public catalog without sending session cookies", async () => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(json({}, 404)).mockResolvedValueOnce(json([{ code: "7", name: "שחר" }]));
+  vi.stubGlobal("fetch", fetchMock);
+  const api = await import("./movely-api");
+  await expect(api.getLocalities()).resolves.toEqual([{ code: "7", name: "שחר" }]);
+  expect(fetchMock).toHaveBeenLastCalledWith("/localities-2026-10-25.json", expect.objectContaining({ credentials: "omit" }));
+});
+
 test("an HTML deployment fallback is not a list of localities", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>app</html>", { headers: { "Content-Type": "text/html" } })));
   const api = await import("./movely-api");
