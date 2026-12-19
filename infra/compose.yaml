@@ -1,0 +1,94 @@
+name: movely
+
+x-api: &api
+  image: movely-api:${MOVELY_TAG:-local}
+  build:
+    context: ..
+    dockerfile: infra/api.Dockerfile
+  environment: &api-config
+    ConnectionStrings__MovelyDb: "Host=db;Database=movely;Username=movely_web;Password=${WEB_DB_PASSWORD:?Run init.mjs}"
+    Security__SessionPepper: ${SESSION_PEPPER:?Run init.mjs}
+    Security__OtpPepper: ${OTP_PEPPER:?Run init.mjs}
+    AllowedHosts: ${MOVELY_DOMAIN:?Use the real DNS hostname}
+    Cors__AllowedOrigins__0: https://${MOVELY_DOMAIN}
+    Auth__Google__Mode: Google
+    Auth__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+    Auth__Facebook__Enabled: ${FACEBOOK_ENABLED:-false}
+    Auth__Facebook__AppId: ${FACEBOOK_APP_ID:-}
+    Auth__Facebook__AppSecret: ${FACEBOOK_APP_SECRET:-}
+    Auth__Facebook__GraphVersion: ${FACEBOOK_GRAPH_VERSION:-}
+    Sms__Mode: Disabled
+    Support__RequestsEnabled: "false"
+  volumes:
+    - api_keys:/keys
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: movely
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run init.mjs}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?Run init.mjs}
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?Run init.mjs}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d movely"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+  migrate:
+    <<: *api
+    environment:
+      <<: *api-config
+      ConnectionStrings__MovelyDb: "Host=db;Database=movely;Username=movely_owner;Password=${MIGRATION_PASSWORD:?Run init.mjs}"
+    command: ["--migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: movely-web:${MOVELY_TAG:-local}
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${MOVELY_DOMAIN:?Run init.mjs}
+        NEXT_PUBLIC_FACEBOOK_PAGE: ${FACEBOOK_PAGE:-}
+    restart: unless-stopped
+    environment:
+      MOVELY_SITE_URL: https://${MOVELY_DOMAIN}
+    volumes:
+      - referrals:/data
+
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      MOVELY_DOMAIN: ${MOVELY_DOMAIN:?Run init.mjs}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - edge_data:/data
+      - edge_config:/config
+    depends_on: [web, api]
+
+volumes:
+  postgres:
+  api_keys:
+  referrals:
+  edge_data:
+  edge_config:

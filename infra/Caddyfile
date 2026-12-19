@@ -1,0 +1,24 @@
+{
+    admin off
+}
+
+{$MOVELY_DOMAIN} {
+    encode zstd gzip
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Content-Security-Policy "base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Strict-Transport-Security "max-age=86400"
+    }
+
+    @backend path /api/v1 /api/v1/* /health /ready
+    handle @backend {
+        reverse_proxy api:8080
+    }
+    handle {
+        reverse_proxy web:3000
+    }
+}

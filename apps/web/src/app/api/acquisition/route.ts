@@ -11,5 +11,5 @@ export async function POST(request: Request) {
     origin.port = "";
     origin.host = host;
   }
-  return collect(request, localStore, origin.origin);
+  return collect(request, localStore, process.env.MOVELY_SITE_URL || origin.origin);
 }

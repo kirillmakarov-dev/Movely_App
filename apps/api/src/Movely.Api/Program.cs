@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Antiforgery;
 using System.Text.Json.Serialization;
 using Movely.Api.Data;
 using Movely.Api.Infrastructure.Authentication;
@@ -10,7 +12,29 @@ using Movely.Api.Modules.Businesses;
 using Movely.Api.Modules.Support;
 using Movely.Api.Shared.Errors;
 
-var builder = WebApplication.CreateBuilder(args);
+var migrate = args is ["--migrate"];
+var builder = WebApplication.CreateBuilder(migrate ? [] : args);
+var hosted = builder.Configuration.GetValue<bool>("Hosting:RequireConfiguration");
+if (hosted)
+{
+    var configuration = builder.Configuration;
+    var session = configuration["Security:SessionPepper"];
+    var otp = configuration["Security:OtpPepper"];
+    var connection = configuration.GetConnectionString("MovelyDb");
+    if (!builder.Environment.IsProduction() || string.IsNullOrWhiteSpace(connection) ||
+        connection.Contains("Password=postgres", StringComparison.OrdinalIgnoreCase) ||
+        string.IsNullOrWhiteSpace(session) || session.Length < 32 ||
+        string.IsNullOrWhiteSpace(otp) || otp.Length < 32 || session == otp ||
+        configuration["AllowedHosts"] is null or "" or "*")
+        throw new InvalidOperationException("Incomplete hosted database, host or security configuration.");
+
+    var facebook = FacebookOptions.Read(configuration);
+    if (facebook.Enabled && !facebook.Configured)
+        throw new InvalidOperationException("Facebook sign-in was enabled with an incomplete configuration.");
+
+    builder.Services.AddDataProtection().SetApplicationName("Movely").PersistKeysToFileSystem(new DirectoryInfo("/keys"));
+    builder.Services.PostConfigure<AntiforgeryOptions>(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
+}
 
 builder.Services.AddDbContext<MovelyDbContext>(options =>
 {
@@ -48,6 +72,14 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+if (migrate)
+{
+    if (!hosted) throw new InvalidOperationException("Use the hosted configuration for the migration job.");
+    await using var scope = app.Services.CreateAsyncScope();
+    var database = scope.ServiceProvider.GetRequiredService<MovelyDbContext>();
+    await database.Database.MigrateAsync();
+    return;
+}
 
 app.UseMiddleware<ApiExceptionMiddleware>();
 app.Use(async (context, next) =>
@@ -74,6 +106,20 @@ app.MapGet("/health", () =>
         status = "healthy",
         utcNow = DateTimeOffset.UtcNow
     });
+});
+
+app.MapGet("/ready", async (MovelyDbContext db, CancellationToken token) =>
+{
+    try
+    {
+        // Verify that the runtime role can read the migrated schema.
+        _ = await db.Users.AsNoTracking().AnyAsync(token);
+        return Results.NoContent();
+    }
+    catch (Exception) when (!token.IsCancellationRequested)
+    {
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
 });
 
 app.MapIdentityEndpoints();

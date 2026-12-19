@@ -17,9 +17,10 @@ function requestLocale(value: string | null): Locale { return value === "en" || 
 
 export async function generateMetadata(): Promise<Metadata> {
   const headerList = await headers();
-  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
-  const protocol = headerList.get("x-forwarded-proto") ?? "http";
-  const baseUrl = host ? `${protocol}://${host}` : "http://localhost:3000";
+  const host = headerList.get("host") ?? "";
+  const protocol = headerList.get("x-forwarded-proto") === "https" ? "https" : "http";
+  const baseUrl = process.env.MOVELY_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL ||
+    (/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(host) ? `${protocol}://${host}` : "http://localhost:3000");
   const locale = requestLocale(headerList.get("x-movely-locale"));
   const copy = metadataCopy[locale];
   const path = languageHref((headerList.get("x-movely-path") ?? "/").split("?")[0], "he");
@@ -27,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(baseUrl),
+    robots: publicPage ? undefined : { index: false, follow: false },
     title: {
       default: copy.title,
       template: "%s | Movely",
@@ -39,7 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       siteName: "Movely",
-      locale: `${locale}_IL`,
+      locale: { he: "he_IL", en: "en_US", ru: "ru_RU" }[locale],
+      url: publicPage ? languageHref(path, locale) : languageHref("/", locale),
       title: copy.title,
       description: copy.description,
       images: [

@@ -37,6 +37,31 @@ jobs:
       - run: npm run build
       - run: npm run build:sites
 
+  hosting:
+    name: HTTPS and container smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Create isolated configuration
+        run: |
+          node infra/init.mjs localhost
+          docker compose -f infra/compose.yaml config --quiet
+      - name: Build release images
+        run: docker compose -f infra/compose.yaml build api web
+      - name: Start the app and verify the HTTPS entry point
+        run: |
+          docker compose -f infra/compose.yaml up -d --no-build
+          bash infra/smoke.sh
+      - name: Show startup diagnostics
+        if: failure()
+        run: docker compose -f infra/compose.yaml logs --tail 65 api migrate edge web
+      - name: Dispose of CI-only volumes
+        if: always()
+        run: docker compose -f infra/compose.yaml down --volumes
+
   api:
     name: API and PostgreSQL
     runs-on: ubuntu-24.04
