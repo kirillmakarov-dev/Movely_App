@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { localityLabel } from "@/lib/locality-names";
+import Icon from "@/components/Icon";
 import { getLocalities, type Locality } from "@/lib/movely-api";
 
 type State = { attempt: number } & (
@@ -41,13 +43,13 @@ export default function LocalitySuggestions({ id }: { id: string }) {
   return <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-base leading-7 text-slate-700">
     <p id={`${id}-hint`}>הקלידו שם עיר או יישוב. אפשר לבחור מההצעות או להמשיך בהקלדה חופשית.</p>
     <datalist id={id}>
-      {view.kind === "ready" ? view.localities.map((locality) => <option key={locality.code} value={locality.name} />) : null}
+      {view.kind === "ready" ? view.localities.map((locality) => <option key={locality.code} value={locality.name} label={localityLabel(locality)} />) : null}
     </datalist>
     {view.kind === "ready" ? <p className="mt-2 text-sm"><a href="https://data.gov.il/he/datasets/population_authority/citiesandsettelments" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">מקור שמות היישובים: רשות האוכלוסין וההגירה / data.gov.il (נפתח בלשונית חדשה)</a></p> : null}
     {view.kind === "loading" ? <p role="status" className="mt-2 text-sm">טוענים הצעות ליישובים… אפשר להמשיך להקליד.</p> : null}
     {view.kind === "unavailable" ? <div className="mt-2">
       <p role="status">לא הצלחנו לטעון את ההצעות. אפשר להקליד את שם העיר או היישוב בעצמכם.</p>
-      <button type="button" className="button button-secondary mt-3" onClick={() => setAttempt((value) => value + 1)}>טעינת ההצעות מחדש</button>
+      <button type="button" className="button button-secondary mt-3" onClick={() => setAttempt((value) => value + 1)}><Icon name="reload" width="19" height="19" />טעינת ההצעות מחדש</button>
     </div> : null}
   </div>;
 }

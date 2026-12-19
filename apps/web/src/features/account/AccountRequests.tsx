@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/SafeLink";
+import Icon from "@/components/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCurrentUser, getMyMoveRequests, MovelyApiError, type CurrentUser, type MoveRequestSummaryResponse } from "@/lib/movely-api";
 import { formatRequestStatus, formatRequestType } from "@/lib/presentation";
@@ -82,13 +83,13 @@ export default function AccountRequests() {
       {state === "loading" ? <p role="status" className="mt-4 text-base leading-7">טוענים את הבקשות שלכם…</p>
         : state === "signed-out" ? <>
           <p className="mt-4 text-base leading-7">התחברו כדי לראות את הטיוטות והבקשות שלכם.</p>
-          <Link href="/auth" className="button button-primary mt-6">התחברות</Link>
+          <Link href="/auth" className="button button-primary mt-6"><Icon name="user" width="19" height="19" />התחברות</Link>
         </> : state === "forbidden" ? <>
           <p role="status" className="mt-4 text-base leading-7">העמוד מיועד לחשבון לקוח. בקשות של לקוח אחר אינן מוצגות כאן.</p>
           <Link href="/auth" className="button button-secondary mt-6">מעבר לחשבון המתאים</Link>
         </> : <>
           <p role="alert" className="mt-4 text-base leading-7">לא הצלחנו לטעון את הבקשות. בדקו את החיבור ונסו שוב. הבקשות השמורות לא השתנו.</p>
-          <button type="button" onClick={refresh} className="button button-primary mt-6">ניסיון נוסף</button>
+          <button type="button" onClick={refresh} className="button button-primary mt-6"><Icon name="reload" width="19" height="19" />ניסיון נוסף</button>
         </>}
     </div>;
   }
@@ -102,7 +103,7 @@ export default function AccountRequests() {
         <h1 className="mt-1 text-3xl font-bold">הבקשות שלי</h1>
         <p className="mt-3 text-base leading-7 text-slate-600">כאן אפשר להמשיך טיוטה, לבדוק את מצב הפרסום ולעצור את החיפוש.</p>
       </div>
-      <Link href="/request/new" className="button button-primary shrink-0">יצירת בקשה</Link>
+      <Link href="/request/new" className="button button-primary shrink-0"><Icon name="plus" width="19" height="19" />יצירת בקשה</Link>
     </div>
     {requests.length > 0 && <>
       <div className="flex flex-wrap gap-2" role="group" aria-label="סינון הבקשות">
@@ -120,8 +121,8 @@ export default function AccountRequests() {
           <p className="mt-3 text-base text-slate-600">מספר בקשה: <bdi dir="ltr">{request.id.slice(0, 8)}</bdi></p>
           {Number.isFinite(updated.getTime()) && <p className="mt-2 text-base text-slate-600">עודכן <time dateTime={request.updatedAt}>{new Intl.DateTimeFormat("he", { dateStyle: "medium", timeZone: "Asia/Jerusalem" }).format(updated)}</time></p>}
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href={`/account/requests/${encodeURIComponent(request.id)}`} className="button button-secondary">צפייה בבקשה</Link>
-            {request.status === "Draft" && <Link href={`/request/new?requestId=${encodeURIComponent(request.id)}`} className="button button-primary">המשך הטיוטה</Link>}
+            <Link href={`/account/requests/${encodeURIComponent(request.id)}`} className="button button-secondary"><Icon name="list" width="19" height="19" />צפייה בבקשה</Link>
+            {request.status === "Draft" && <Link href={`/request/new?requestId=${encodeURIComponent(request.id)}`} className="button button-primary"><Icon name="resume" width="19" height="19" />המשך הטיוטה</Link>}
           </div>
         </article>;
       })}
@@ -129,7 +130,7 @@ export default function AccountRequests() {
       <h2 className="text-xl font-bold">{requests.length ? "אין בקשות בקטגוריה הזאת" : "עדיין אין בקשות"}</h2>
       <p className="mt-3 text-base leading-7 text-slate-600">{requests.length ? "אפשר להציג שוב את כל הבקשות." : "צרו בקשת הובלה ושמרו אותה כטיוטה. תוכלו לחזור אליה מכאן."}</p>
       {requests.length ? <button type="button" onClick={() => setFilter("all")} className="button button-secondary mt-5">הצגת כל הבקשות</button>
-        : <Link href="/request/new" className="button button-primary mt-5">יצירת בקשה</Link>}
+        : <Link href="/request/new" className="button button-primary mt-5"><Icon name="plus" width="19" height="19" />יצירת בקשה</Link>}
     </div>}
   </div>;
 }

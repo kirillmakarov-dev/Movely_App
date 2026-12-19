@@ -1,0 +1,32 @@
+[
+  {
+    "id": 3600,
+    "he": "הטיוטה נפתחה. בדקו שוב את הפרטים ואשרו את ההצהרות לפני שליחה.",
+    "en": "Draft opened. Review the details and confirm the declarations before submitting.",
+    "ru": "Черновик открыт. Проверьте данные и заново подтвердите полномочия перед отправкой."
+  },
+  {
+    "id": 3601,
+    "he": "בדקו את השם, הכתובת, שם הנציג ומספר העסק בן 9 הספרות.",
+    "en": "Check the business name, address, representative and 9-digit registration number.",
+    "ru": "Проверьте название, адрес, имя представителя и девятизначный регистрационный номер."
+  },
+  {
+    "id": 3602,
+    "he": "הקובץ כולל פרטי עסק ונציג ואזורי שירות בלבד. שמרו אותו במכשיר פרטי, פתחו אותו כאן כשתחזרו ומחקו אותו כשאין בו צורך. הורדת טיוטה אינה שולחת את הפרופיל לבדיקה.",
+    "en": "This file contains the business details, representative name and service areas. Keep it on a private device, open it here later and delete it when finished. Downloading does not submit a profile for review.",
+    "ru": "В файле сохраняются реквизиты компании, имя представителя и зоны обслуживания. Скачайте его на личное устройство, откройте здесь позже и удалите, когда закончите. При скачивании профиль не отправляется на проверку."
+  },
+  {
+    "id": 3603,
+    "he": "לא נמצאו יישובים נוספים. בדקו אם היישוב כבר נבחר או נסו איות אחר.",
+    "en": "No more matches. Check your selected areas or try another spelling.",
+    "ru": "Больше совпадений нет. Проверьте уже выбранные города или попробуйте другое написание."
+  },
+  {
+    "id": 3604,
+    "he": "אפשר להוריד טיוטה של פרטי העסק למכשיר פרטי. הקובץ כולל את השדות שהזנתם ואזורי השירות, ונשאר במכשיר עד למחיקתו. ההצהרות ומצב האימות אינם נשמרים בקובץ.",
+    "en": "You may download a business draft to a private device. The file contains the entered fields and service areas and stays there until you delete it. Declarations and verification status are excluded.",
+    "ru": "Черновик профиля компании можно скачать на личное устройство. Файл содержит заполненные поля и зоны обслуживания и останется на устройстве до удаления. В него не входят подтверждения полномочий и статус проверки."
+  }
+]

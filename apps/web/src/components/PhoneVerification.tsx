@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Icon from "@/components/Icon";
 import { MovelyApiError, requestPhoneCode, verifyPhoneCode, type RequestPhoneCodeResponse, type VerifyPhoneCodeResponse } from "@/lib/movely-api";
 import AuthServiceStatus, { useAuthCapabilities } from "./AuthServiceStatus";
 
@@ -111,7 +112,7 @@ export default function PhoneVerification({ initialPhone = "", disabled = false,
         onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); void sendCode(); } }}
         onChange={(event) => { setPhone(event.target.value); setChallenge(null); setCode(""); setError(""); setPhoneError(""); setCodeError(""); setChallengeProblem(""); setStatus(""); }} /></label>
       {phoneError && <p id={phoneErrorId} role="alert" className="text-red-900">{phoneError}</p>}
-      <button type="button" onClick={() => { void sendCode(); }} disabled={!phone.trim() || resendSeconds > 0} className="button button-secondary">{challenge ? "שליחת קוד נוסף" : "שליחת קוד"}</button>
+      <button type="button" onClick={() => { void sendCode(); }} disabled={!phone.trim() || resendSeconds > 0} className="button button-secondary"><Icon name={challenge ? "reload" : "phone"} width="19" height="19" />{challenge ? "שליחת קוד נוסף" : "שליחת קוד"}</button>
       {resendSeconds > 0 && <p className="text-slate-600">אפשר לבקש קוד נוסף בעוד {resendSeconds} שניות.</p>}
       {challenge && <>
         <p>הקוד נשלח אל <bdi dir="ltr">{challenge.normalizedPhone}</bdi>. לשינוי המספר, ערכו את השדה למעלה.</p>
@@ -119,7 +120,7 @@ export default function PhoneVerification({ initialPhone = "", disabled = false,
           onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); void verify(); } }}
           onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setCodeError(""); setError(""); }} /></label>
         {codeFeedback && <p id={codeErrorId} role={codeError || challengeProblem ? "alert" : "status"} className="text-red-900">{codeFeedback}</p>}
-        <button type="button" onClick={() => { void verify(); }} disabled={expired || Boolean(challengeProblem) || code.length !== 6} className="button button-primary">אימות טלפון</button>
+        <button type="button" onClick={() => { void verify(); }} disabled={expired || Boolean(challengeProblem) || code.length !== 6} className="button button-primary"><Icon name="check" width="19" height="19" />אימות טלפון</button>
       </>}
     </fieldset>
     {status && <p role="status">{status}</p>}

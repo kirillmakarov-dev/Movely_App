@@ -20,7 +20,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 async function fillNewProfile() {
   await screen.findByLabelText(/^שם העסק/);
   fireEvent.change(screen.getByLabelText(/^שם העסק/), { target: { value: "הובלות בדיקה" } });
-  fireEvent.change(screen.getByLabelText(/^מספר עוסק/), { target: { value: "012345678" } });
+  fireEvent.change(screen.getByLabelText(/^מספר עוסק/), { target: { value: "012-345-678" } });
   fireEvent.change(screen.getByLabelText(/^כתובת העסק/), { target: { value: "רחוב העסק 10" } });
   fireEvent.change(screen.getByLabelText(/^שם הנציג/), { target: { value: "דנה לוי" } });
   await screen.findByRole("option", { name: "חיפה" });
@@ -135,6 +135,41 @@ test("duplicate submissions are locked and unmount aborts a pending owner write"
   fireEvent.submit(form); await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1)); fireEvent.submit(form); expect(api.save).toHaveBeenCalledTimes(1);
   const signal = api.save.mock.calls[0][2] as AbortSignal; unmount(); expect(signal.aborted).toBe(true); await act(async () => resolve(business)); expect(screen.queryByText(/הפרופיל נשלח/)).not.toBeInTheDocument();
 });
+test("searching a service area in another language chooses the same locality without submitting", async () => {
+  render(<BusinessProfile />);
+  const search = await screen.findByLabelText("חיפוש יישוב");
+  await screen.findByRole("option", { name: "חיפה" });
+  fireEvent.change(search, { target: { value: "Хайфа" } });
+  fireEvent.keyDown(search, { key: "Enter" });
+  expect(screen.getByRole("button", { name: "הסרת חיפה" })).toBeVisible();
+  expect(search).toHaveValue("");
+  fireEvent.change(search, { target: { value: "Tel Aviv" } });
+  fireEvent.click(screen.getByRole("button", { name: "הוספת יישוב" }));
+  expect(screen.getByText("נבחרו 2 מתוך 20 יישובים")).toBeVisible();
+  expect(api.save).not.toHaveBeenCalled();
+});
+
+test("a partial business file restores only editable fields and requires fresh authority", async () => {
+  render(<BusinessProfile />);
+  await fillNewProfile();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  const file = new File(["draft"], "business.json", { type: "application/json" });
+  Object.defineProperty(file, "text", { value: async () => JSON.stringify({
+    format: "movely-business-1", name: "Partial", registrationNumber: "001",
+    registeredAddress: "", representativeName: "", codes: ["5000"],
+    authorizedRepresentative: true, status: "Verified", acknowledgeReverification: true,
+  }) });
+  fireEvent.change(screen.getByLabelText("קובץ טיוטה"), { target: { files: [file] } });
+  expect(await screen.findByDisplayValue("Partial")).toBeVisible();
+  expect(screen.getByLabelText(/^מספר עוסק/)).toHaveValue("001");
+  expect(screen.getByRole("checkbox", { name: /אני מורשה/ })).not.toBeChecked();
+  expect(screen.getByRole("button", { name: "הסרת תל אביב - יפו" })).toBeVisible();
+  expect(api.save).not.toHaveBeenCalled();
+  const leave = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(leave);
+  expect(leave.defaultPrevented).toBe(true);
+});
+
 test("service areas can be searched/removed and dictionary failure preserves existing selections", async () => {
   api.mine.mockResolvedValue(business); api.cities.mockRejectedValueOnce(new Error("offline")); render(<BusinessProfile />);
   const retry = await screen.findByRole("button", { name: "טעינת יישובים מחדש" }); expect(screen.getByRole("button", { name: "הסרת חיפה" })).toBeVisible(); fireEvent.click(retry);
