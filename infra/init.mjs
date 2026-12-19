@@ -21,6 +21,11 @@ writeFileSync(file, [
   "FACEBOOK_APP_ID=",
   "FACEBOOK_APP_SECRET=",
   "FACEBOOK_GRAPH_VERSION=",
+  "SMS_MODE=Disabled",
+  "TWILIO_ACCOUNT_SID=",
+  "TWILIO_API_KEY_SID=",
+  "TWILIO_API_KEY_SECRET=",
+  "TWILIO_MESSAGING_SERVICE_SID=",
   "",
 ].join("\n"), { flag: "wx", mode: 0o600 });
 console.log("Created infra/.env for " + host + ". Store a separate private backup.");

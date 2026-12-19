@@ -430,12 +430,14 @@ public sealed class AuthService : IAuthService
 
         user.UpdatedAt = now;
 
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        // A rejected send must not replace the account's previous phone or verification state.
         await _smsSender.SendVerificationCodeAsync(normalizedPhone, code, cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return new RequestPhoneCodeResponse(
             normalizedPhone,
-            includeDebugCode && (_environment.IsDevelopment() || _environment.IsEnvironment("Testing")) ? code : null,
+            includeDebugCode && _smsSender is DevelopmentSmsSender &&
+                (_environment.IsDevelopment() || _environment.IsEnvironment("Testing")) ? code : null,
             challenge.ExpiresAt,
             challenge.ResendAvailableAt);
     }

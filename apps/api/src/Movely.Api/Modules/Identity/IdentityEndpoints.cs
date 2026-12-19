@@ -17,9 +17,9 @@ public static class IdentityEndpoints
             var policyAvailable = !ConsentPolicy.IsDraft || environment.IsDevelopment() || environment.IsEnvironment("Testing");
             var googleAvailable = google.IsGoogleConfigured;
             context.Response.Headers.CacheControl = "no-store";
-            // Development OTP logging does not constitute real SMS delivery.
+            var sms = SmsOptions.Read(configuration);
             var facebook = FacebookOptions.Read(configuration);
-            return Results.Ok(new AuthCapabilities(policyAvailable, googleAvailable, googleAvailable ? google.ClientId : null, false,
+            return Results.Ok(new AuthCapabilities(policyAvailable, googleAvailable, googleAvailable ? google.ClientId : null, sms.Configured,
                 facebook.Configured, facebook.Configured ? facebook.AppId : null, facebook.Configured ? facebook.GraphVersion : null));
         }).AllowAnonymous();
 
@@ -120,7 +120,8 @@ public static class IdentityEndpoints
 
             return Results.Ok(response);
         })
-        .RequireAuthorization(AuthorizationExtensions.CustomerOrMover);
+        .RequireAuthorization(AuthorizationExtensions.CustomerOrMover)
+        .RequireRateLimiting("PhoneDelivery");
 
         group.MapPost("/phone/verify-code", async (
             PhoneVerifyCodeRequest request,

@@ -1,6 +1,6 @@
 # Google sign-in configuration and release checks
 
-The API validates Google ID tokens using Google.Apis.Auth, and the account page and request wizard share an official Google Identity Services (GIS) button. An operator-owned OAuth client, authorized origins and an end-to-end staging check are still required; the implementation alone does not prove a live Google login. SMS delivery is a separate, unfinished integration.
+The API validates Google ID tokens using Google.Apis.Auth, and the account page and request wizard share an official Google Identity Services (GIS) button. An operator-owned OAuth client, authorized origins and an end-to-end staging check are still required; the implementation alone does not prove a live Google login. See [SMS setup](SMS_RU.md) for the optional Twilio integration.
 
 ## Configuration
 
@@ -24,9 +24,10 @@ The draft legal-policy gate blocks new registration, accepting policies and publ
 `GET /api/v1/auth/capabilities` is anonymous and returns `Cache-Control: no-store`:
 
 - `policyAcceptanceAvailable`: current legal policy can be accepted in this environment;
-- `googleSignInAvailable`: Google is configured and the legal gate allows it;
+- `googleSignInAvailable`: Google is configured, independently of the policy gate for new accounts;
 - `googleClientId`: public ID only when Google sign-in is available;
-- `phoneVerificationAvailable`: currently false, since development OTP logging is not real SMS delivery.
+- `phoneVerificationAvailable`: true only with the complete Twilio configuration. The development sender never advertises this capability.
+- `facebookSignInAvailable`, `facebookAppId`, `facebookGraphVersion` describe [Facebook Login](FACEBOOK_RU.md) when configured.
 
 Both `/auth` and the final request-wizard stage use `AccountSignIn`. The capability check has loading, unavailable, error and retry states. Unavailable authentication does not display consent checkboxes or load GIS. It explains that the customer can continue preparing a draft and links to help. The browser rejects malformed capability responses and limits the capability lookup to ten seconds.
 
@@ -34,7 +35,7 @@ New registration displays two initially unselected choices: confirmation of age 
 
 The GIS loader shares one script and initializer, disables automatic account selection, uses popup mode and routes responses to the corresponding mounted button. The button adapts to its container width. Loading failures offer a retry; callbacks from removed buttons are ignored. No One Tap prompt is enabled. The credential goes through the existing JSON sign-in endpoint with the Movely antiforgery token; the direct Google redirect/form-post flow is not implemented. Neither account UI contains a synthetic credential input, fixed demonstration account or development OTP display.
 
-In production, an unset or blank `NEXT_PUBLIC_API_BASE_URL` makes API requests relative to the web origin. Deploy a reverse proxy for `/api/v1`, or explicitly set `NEXT_PUBLIC_API_BASE_URL` at web build time to the intended API origin. This repository change does not provision that proxy. Only development falls back to `http://localhost:5000`; production no longer probes the visitor's localhost.
+In production, an unset or blank `NEXT_PUBLIC_API_BASE_URL` makes API requests relative to the web origin. Deploy a reverse proxy for `/api/v1`, or explicitly set `NEXT_PUBLIC_API_BASE_URL` at web build time to the intended API origin. The [Compose deployment](HOSTING_RU.md) includes that proxy. Only development falls back to `http://localhost:5000`; production no longer probes the visitor's localhost.
 
 Keep frontend and API on the same origin through a proxy, or deliberately configure a supported same-site deployment with explicit `Cors:AllowedOrigins`. The API allows credentialed requests only from that origin allowlist; never use a wildcard. Cross-site third-party-cookie behavior is not a supported deployment assumption. Live deployment cookie and proxy checks remain required.
 
@@ -42,7 +43,7 @@ The web API client clears its cached antiforgery token after sign-in, logout (in
 
 ## Phone verification readiness
 
-`PhoneVerification` is shared by the account page and request wizard. Until a real SMS provider is implemented and advertised by the API, it displays an unavailable notice instead of phone/code inputs or a false delivery confirmation.
+`PhoneVerification` is shared by the account page and request wizard. Until the API advertises the configured SMS provider, it displays an unavailable notice instead of phone/code inputs or a false delivery confirmation.
 
 The component is prepared for a real send/verify flow: the phone starts empty unless supplied by the signed-in account; the code field appears after a successful send; changing the phone clears the previous challenge and code. It supports whole-code input and `one-time-code` autofill. Development `debugCode` is neither displayed nor copied into the input. Expired codes cannot be submitted from the UI, and delivery failures preserve the entered phone with a retry path.
 

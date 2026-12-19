@@ -365,6 +365,7 @@ function toApiError(status: number, payload: unknown, fallbackMessage: string) {
     INVALID_AUTH_CREDENTIAL: "לא הצלחנו לאמת את הכניסה. נסו להתחבר שוב.",
     ACCOUNT_UNAVAILABLE: "הכניסה לחשבון הזה אינה זמינה.",
     SMS_NOT_CONFIGURED: "אימות טלפון עדיין אינו זמין. אפשר להמשיך לערוך את הטיוטה.",
+    SMS_DELIVERY_FAILED: "לא הצלחנו לשלוח קוד. בדקו את מספר הנייד ונסו שוב בעוד כמה דקות.",
     INVALID_PHONE_NUMBER: "בדקו את מספר הטלפון, כולל קידומת.",
     OTP_RESEND_COOLDOWN: "המתינו לפני בקשת קוד נוסף.",
     OTP_ATTEMPT_LIMIT_REACHED: "הגעתם למספר הניסיונות המותר. נסו שוב מאוחר יותר.",

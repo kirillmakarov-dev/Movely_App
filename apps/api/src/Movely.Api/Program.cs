@@ -32,6 +32,10 @@ if (hosted)
     if (facebook.Enabled && !facebook.Configured)
         throw new InvalidOperationException("Facebook sign-in was enabled with an incomplete configuration.");
 
+    var sms = SmsOptions.Read(configuration);
+    if (sms.TwilioEnabled && !sms.Configured)
+        throw new InvalidOperationException("SMS was enabled with an incomplete configuration.");
+
     builder.Services.AddDataProtection().SetApplicationName("Movely").PersistKeysToFileSystem(new DirectoryInfo("/keys"));
     builder.Services.PostConfigure<AntiforgeryOptions>(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 }

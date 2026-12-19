@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Json;
@@ -42,9 +44,18 @@ public static class AuthenticationExtensions
 
             return new DevelopmentGoogleIdentityVerifier(options);
         });
+        services.AddHttpClient<TwilioSmsSender>(client => {
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.MaxResponseContentBufferSize = 64 * 1024;
+        }).RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(() =>
+            new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+        services.AddRateLimiter(rate => rate.AddPolicy("PhoneDelivery", context =>
+            RateLimitPartition.GetFixedWindowLimiter(context.User.FindFirst("movely_user_id")?.Value ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 })));
         services.AddScoped<ISmsSender>(sp =>
         {
-            var options = sp.GetRequiredService<IConfiguration>().GetSection("Sms").Get<SmsOptions>() ?? new SmsOptions();
+            var options = SmsOptions.Read(sp.GetRequiredService<IConfiguration>());
+            if (options.Configured) return sp.GetRequiredService<TwilioSmsSender>();
             if ((!environment.IsDevelopment() && !environment.IsEnvironment("Testing")) || !string.Equals(options.Mode, "Development", StringComparison.OrdinalIgnoreCase))
             {
                 return new UnsupportedSmsSender();

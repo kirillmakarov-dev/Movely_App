@@ -17,7 +17,11 @@ x-api: &api
     Auth__Facebook__AppId: ${FACEBOOK_APP_ID:-}
     Auth__Facebook__AppSecret: ${FACEBOOK_APP_SECRET:-}
     Auth__Facebook__GraphVersion: ${FACEBOOK_GRAPH_VERSION:-}
-    Sms__Mode: Disabled
+    Sms__Mode: ${SMS_MODE:-Disabled}
+    Sms__AccountSid: ${TWILIO_ACCOUNT_SID:-}
+    Sms__ApiKeySid: ${TWILIO_API_KEY_SID:-}
+    Sms__ApiKeySecret: ${TWILIO_API_KEY_SECRET:-}
+    Sms__MessagingServiceSid: ${TWILIO_MESSAGING_SERVICE_SID:-}
     Support__RequestsEnabled: "false"
   volumes:
     - api_keys:/keys
