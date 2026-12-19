@@ -73,16 +73,18 @@ export default async function RootLayout({
   const currentPath = requestHeaders.get("x-movely-path") ?? "/";
   const home = languageHref(currentPath.split("?")[0], "he") === "/";
   const cookies = (requestHeaders.get("cookie") ?? "").split(/;\s*/);
-  const showInvitation = !cookies.includes("mv_invited=1") || cookies.some(item => item.startsWith("mv_invite="));
+  const invitation = cookies.includes("mv_invited=later")
+    ? home ? "later" : "hidden"
+    : !cookies.includes("mv_invited=1") || cookies.some(item => item.startsWith("mv_invite=")) ? "invite" : "hidden";
   return (
     <html lang={locale} dir={locale === "he" ? "rtl" : "ltr"} className="h-full">
       <body className="min-h-full text-slate-950">
         <LanguageProvider currentLocale={locale} currentPath={currentPath}>
           <div className="locale-bar"><div className="site-container"><LanguageSwitcher /></div></div>
-          <HomeSurveyProvider locale={locale} showInvitation={home && showInvitation}>
+          <HomeSurveyProvider locale={locale} invitation={home ? invitation : "hidden"}>
             {children}
           </HomeSurveyProvider>
-          {!home && <FirstVisitSurvey locale={locale} showInvitation={showInvitation} />}
+          {!home && <FirstVisitSurvey locale={locale} invitation={invitation} />}
         </LanguageProvider>
       </body>
     </html>

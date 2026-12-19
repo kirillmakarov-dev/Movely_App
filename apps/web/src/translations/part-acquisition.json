@@ -7,15 +7,15 @@
   },
   {
     "id": 2961,
-    "he": "קישור שותף מסומן משמש לספירת פתיחות לפי יום, קוד הפצה וסוג האתר המפנה, אם הדפדפן מספק אותו. קישור שהועבר הלאה שומר על הקוד המקורי. השאלון שואל בנפרד היכן שמעתם על Movely ואיך הגעתם היום. אפשר לדלג ולהמשיך להשתמש באתר.",
-    "en": "When a browser opens a tagged partner link, we count the opening by day, distribution code and referring service, when available. A forwarded link keeps its original code. The survey separately asks how you heard about Movely and how you arrived today. You can skip it and continue using the site.",
-    "ru": "При открытии партнёрской ссылки мы увеличиваем счётчик по дню, коду ссылки и сервису перехода, если его передал браузер. При пересылке код сохраняется. В анкете отдельно спрашиваем, где вы узнали о Movely и как зашли сегодня. Можно пропустить вопросы и продолжить пользоваться сайтом."
+    "he": "קישור שותף מסומן משמש לספירת פתיחות לפי יום, קוד הפצה וסוג האתר המפנה, אם הדפדפן מספק אותו. קישור שהועבר הלאה שומר על הקוד המקורי. השאלון שואל בנפרד היכן שמעתם על Movely ואיך הגעתם היום. אפשר לענות על שאלה אחת או על שתיהן, או לדלג ולחזור לשאלון מדף הבית. תשובות שלא נשלחו נמחקות ביציאה מהדף.",
+    "en": "When a browser opens a tagged partner link, we count the opening by day, distribution code and referring service, when available. A forwarded link keeps its original code. The survey separately asks how you heard about Movely and how you arrived today. Answer either or both questions, or skip and return from the home page. Unsent answers are discarded when you leave the page.",
+    "ru": "При открытии партнёрской ссылки мы увеличиваем счётчик по дню, коду ссылки и сервису перехода, если его передал браузер. При пересылке код сохраняется. В анкете отдельно спрашиваем, где вы узнали о Movely и как зашли сегодня. Можно ответить на один или оба вопроса либо пропустить опрос и вернуться к нему с главной страницы. При уходе со страницы неотправленные ответы удаляются."
   },
   {
     "id": 2962,
-    "he": "המונים נשמרים בסיכומים ללא שמות, מספרי טלפון, מזהי חשבון, כתובות IP או כתובות הפניה מלאות. עוגייה של האתר זוכרת למשך שנה שהשאלון כבר הוצע. עוגייה נוספת שומרת את ההזמנה הפעילה עד חצי שעה. מזהים אקראיים למניעת ספירה כפולה פגים אחרי יממה ונמחקים עם הפעילות הבאה.",
-    "en": "Totals contain no names, phone numbers, account identifiers, IP addresses or full referrer URLs. A first-party cookie remembers for one year that the invitation was shown. Another keeps the invitation active for up to 30 minutes. Random retry identifiers expire after one day and are removed on the next activity.",
-    "ru": "В итогах нет имён, телефонов, идентификаторов аккаунта, IP-адресов и полных адресов страниц перехода. Одна cookie сайта на год запоминает, что анкету уже предложили. Другая сохраняет приглашение до 30 минут. Случайные коды для защиты от повторного подсчёта истекают через сутки и удаляются при следующем обращении."
+    "he": "המונים נשמרים בסיכומים ללא שמות, מספרי טלפון, מזהי חשבון, כתובות IP או כתובות הפניה מלאות. עוגייה של האתר זוכרת למשך שנה שהשאלון כבר הוצע ואם נדחה למועד מאוחר יותר. עוגייה נוספת שומרת את ההזמנה הפעילה עד חצי שעה. מזהים אקראיים למניעת ספירה כפולה פגים אחרי יממה ונמחקים עם הפעילות הבאה.",
+    "en": "Totals contain no names, phone numbers, account identifiers, IP addresses or full referrer URLs. A first-party cookie remembers for one year that the invitation was shown and whether it was deferred. Another keeps the invitation active for up to 30 minutes. Random retry identifiers expire after one day and are removed on the next activity.",
+    "ru": "В итогах нет имён, телефонов, идентификаторов аккаунта, IP-адресов и полных адресов страниц перехода. Одна cookie сайта на год запоминает, что опрос уже предложили и отложили ли вы его. Другая сохраняет приглашение до 30 минут. Случайные коды для защиты от повторного подсчёта истекают через сутки и удаляются при следующем обращении."
   },
   {
     "id": 2963,

@@ -39,6 +39,22 @@ test("one tagged opening and one independent survey survive retries and keep for
   await post({ ...hit, id: crypto.randomUUID() });
   expect(db.prepare("SELECT total FROM referral_totals WHERE event='link'").get()?.total).toBe(2);
 });
+test("each survey question can stand alone, but a skip or malformed answer is never counted", async () => {
+  const survey = { ...visit, event: "survey" };
+  for (const pair of [{ discovery: "", entry: "" }, { discovery: "other" },
+    { discovery: undefined, entry: "facebook" }, { discovery: null, entry: "other" }, { discovery: "", entry: "invalid" }]) {
+    expect((await post({ ...survey, ...pair })).status).toBe(400);
+  }
+  for (const pair of [{ discovery: "search", entry: "" }, { discovery: "", entry: "direct" }]) {
+    const answer = { ...survey, id: crypto.randomUUID(), ...pair };
+    expect((await post(answer)).status).toBe(204);
+    expect((await post(answer)).status).toBe(204);
+  }
+  expect(db.prepare("SELECT discovery, entry, total FROM referral_totals ORDER BY discovery").all()).toEqual([
+    { discovery: "", entry: "direct", total: 1 }, { discovery: "search", entry: "", total: 1 },
+  ]);
+});
+
 test("invalid sources, large payloads and off-site writes do not enter the report", async () => {
   for (const input of [{ ...visit, event: "link", campaign: "new-channel" }, { ...visit, event: "survey", discovery: "personal", entry: "contact@email.com" }, null]) {
     expect((await post(input)).status).toBe(400);

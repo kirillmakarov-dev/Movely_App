@@ -32,7 +32,10 @@ export async function collect(request: Request, store: Store, origin = new URL(r
   if (!referrers.includes(referrer) || campaign !== campaignCode(campaign)) return reply(400);
   if (event === "link") {
     if (campaign === "unassigned" || discovery !== undefined || entry !== undefined) return reply(400);
-  } else if (event !== "survey" || !answers.includes(discovery) || !answers.includes(entry)) return reply(400);
+  } else if (event !== "survey" || (discovery === "" && entry === "") ||
+    (discovery !== "" && !answers.includes(discovery)) || (entry !== "" && !answers.includes(entry))) {
+    return reply(400);
+  }
   const now = Date.now();
   const day = new Date(now).toISOString().slice(0, 10);
   try {

@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "../src/lib/locale";
+import Icon from "../src/components/Icon";
 import { answers, campaignCode, referralSource } from "./channels";
 
 const copy = {
-  ru: { title: "Как вы узнали о Movely?", invite: "Ответить", skip: "Пропустить", heading: "Где вы впервые услышали о Movely?", entry: "Откуда вы открыли сайт сегодня?", choose: "Выберите вариант", send: "Отправить", sending: "Отправляем…", thanks: "Спасибо за ответ!", error: "Ответ не отправлен. Попробуйте ещё раз.", note: "Два необязательных вопроса без имени и телефона.", privacy: "О данных", labels: ["Facebook", "Instagram", "WhatsApp", "Telegram", "Поиск", "От знакомых", "Прямая ссылка или закладка", "Другое"] },
-  en: { title: "How did you hear about Movely?", invite: "Answer", skip: "Skip", heading: "Where did you first hear about Movely?", entry: "How did you open the site today?", choose: "Select an option", send: "Send answers", sending: "Sending…", thanks: "Thanks for your feedback!", error: "Your answers could not be sent. Please try again.", note: "Two optional questions. No name or phone number needed.", privacy: "About your data", labels: ["Facebook", "Instagram", "WhatsApp", "Telegram", "Search", "Word of mouth", "Direct link or bookmark", "Other"] },
-  he: { title: "איך שמעתם על Movely?", invite: "למענה", skip: "דילוג", heading: "איפה שמעתם לראשונה על Movely?", entry: "איך הגעתם לאתר היום?", choose: "בחרו אפשרות", send: "שליחת תשובות", sending: "שולחים…", thanks: "תודה על המענה!", error: "לא הצלחנו לשלוח את התשובות. אפשר לנסות שוב.", note: "שתי שאלות לבחירתכם, בלי שם או מספר טלפון.", privacy: "על הנתונים", labels: ["פייסבוק", "אינסטגרם", "וואטסאפ", "טלגרם", "חיפוש", "המלצה ממכרים", "קישור ישיר או סימנייה", "אחר"] },
+  ru: { title: "Как вы узнали о Movely?", invite: "Ответить", skip: "Пропустить", heading: "Где вы впервые услышали о Movely?", entry: "Откуда вы открыли сайт сегодня?", choose: "Не указывать", resume: "Вернуться к опросу", send: "Отправить", sending: "Отправляем…", thanks: "Спасибо за ответ!", error: "Ответ не отправлен. Попробуйте ещё раз.", note: "Можно ответить на один или оба вопроса. Имя и телефон не нужны.", privacy: "О данных", labels: ["Facebook", "Instagram", "WhatsApp", "Telegram", "Поиск", "От знакомых", "Прямая ссылка или закладка", "Другое"] },
+  en: { title: "How did you hear about Movely?", invite: "Answer", skip: "Skip", heading: "Where did you first hear about Movely?", entry: "How did you open the site today?", choose: "Leave unanswered", resume: "Return to the survey", send: "Send answers", sending: "Sending…", thanks: "Thanks for your feedback!", error: "Your answers could not be sent. Please try again.", note: "Answer either or both questions. No name or phone number needed.", privacy: "About your data", labels: ["Facebook", "Instagram", "WhatsApp", "Telegram", "Search", "Word of mouth", "Direct link or bookmark", "Other"] },
+  he: { title: "איך שמעתם על Movely?", invite: "למענה", skip: "דילוג", heading: "איפה שמעתם לראשונה על Movely?", entry: "איך הגעתם לאתר היום?", choose: "ללא תשובה", resume: "חזרה לשאלון", send: "שליחת תשובות", sending: "שולחים…", thanks: "תודה על המענה!", error: "לא הצלחנו לשלוח את התשובות. אפשר לנסות שוב.", note: "אפשר לענות על שאלה אחת או על שתיהן, בלי שם או מספר טלפון.", privacy: "על הנתונים", labels: ["פייסבוק", "אינסטגרם", "וואטסאפ", "טלגרם", "חיפוש", "המלצה ממכרים", "קישור ישיר או סימנייה", "אחר"] },
 };
 
 function cookie(name: string) {
@@ -51,9 +52,12 @@ function recordLanding(url: URL, visit: Visit) {
   pending.set(id, work);
 }
 
-export default function FirstVisitSurvey({ locale, showInvitation }: { locale: Locale; showInvitation: boolean }) {
+export type InvitationMode = "hidden" | "invite" | "later";
+export default function FirstVisitSurvey({ locale, invitation }: { locale: Locale; invitation: InvitationMode }) {
   const t = copy[locale];
-  const [mode, setMode] = useState<"hidden" | "invite" | "form" | "thanks">(showInvitation ? "invite" : "hidden");
+  const [mode, setMode] = useState<InvitationMode | "form" | "thanks">(invitation);
+  const [selection, setSelection] = useState({ discovery: "", entry: "" });
+  const hasAnswer = !!(selection.discovery || selection.entry);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const visit = useRef<Visit | null>(null);
   const first = useRef<HTMLSelectElement>(null);
@@ -62,6 +66,10 @@ export default function FirstVisitSurvey({ locale, showInvitation }: { locale: L
     const current = { id: crypto.randomUUID(), campaign: campaignCode(url.searchParams.get("via")), referrer: referralSource(document.referrer, url.origin) };
     recordLanding(url, current);
     const previous = readVisit();
+    if (cookie("mv_invited") === "later" && !previous) {
+      visit.current = current;
+      return;
+    }
     if (cookie("mv_invited") && !previous) return;
     visit.current = previous || current;
     if (!previous) {
@@ -70,18 +78,18 @@ export default function FirstVisitSurvey({ locale, showInvitation }: { locale: L
     }
   }, []);
   useEffect(() => { if (mode === "form") first.current?.focus(); }, [mode]);
-  const finish = (next: "hidden" | "thanks") => {
-    remember("mv_invited", "1", 31536000);
+  const finish = (next: "later" | "thanks") => {
+    remember("mv_invited", next === "later" ? "later" : "1", 31536000);
+    setStatus("idle");
     remember("mv_invite", "", 0);
     setMode(next);
   };
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!visit.current || status === "sending") return;
-    const fields = new FormData(event.currentTarget);
+    if (!visit.current || status === "sending" || !hasAnswer) return;
     setStatus("sending");
     try {
-      if (await record({ ...visit.current, event: "survey", discovery: String(fields.get("discovery")), entry: String(fields.get("entry")) })) {
+      if (await record({ ...visit.current, event: "survey", ...selection })) {
         finish("thanks");
         return;
       }
@@ -89,23 +97,35 @@ export default function FirstVisitSurvey({ locale, showInvitation }: { locale: L
     setStatus("error");
   }
   if (mode === "hidden") return null;
+  if (mode === "later") return <div className="site-container survey-return">
+    <button type="button" className="survey-dismiss" onClick={() => setMode("form")}>
+      <Icon name="resume" width="18" height="18" />{t.resume}
+    </button>
+  </div>;
   return <aside className="first-visit" aria-label={t.title}>
     <div className="site-container first-visit-inner">
       {mode === "thanks" ? <span role="status">{t.thanks}</span> : mode === "invite" ? <>
         <span>{t.title}</span>
-        <button type="button" className="survey-action" onClick={() => setMode("form")}>{t.invite}</button>
-        <button type="button" className="survey-dismiss" onClick={() => finish("hidden")}>{t.skip}</button>
+        <button type="button" className="survey-action" onClick={() => setMode("form")}><Icon name="edit" width="18" height="18" />{t.invite}</button>
+        <button type="button" className="survey-dismiss" onClick={() => finish("later")}><Icon name="skip" width="18" height="18" />{t.skip}</button>
       </> : <form onSubmit={submit} className="survey-form">
         <div className="survey-fields">{(["discovery", "entry"] as const).map((name, index) => <label key={name}>{index === 0 ? t.heading : t.entry}
-          <select name={name} ref={index === 0 ? first : undefined} required defaultValue="">
-            <option value="" disabled>{t.choose}</option>
+          <select name={name} ref={index === 0 ? first : undefined} value={selection[name]} disabled={status === "sending"}
+            onChange={event => { setSelection({ ...selection, [name]: event.target.value }); setStatus("idle"); }}>
+            <option value="">{t.choose}</option>
             {answers.map((answer, idx) => <option key={answer} value={answer}>{t.labels[idx]}</option>)}
           </select>
         </label>)}</div>
         <div className="survey-caption">{t.note} <a href={(locale === "he" ? "" : "/" + locale) + "/privacy#referrals"}>{t.privacy}</a></div>
         {status === "error" && <p role="alert">{t.error}</p>}
-        <div className="survey-actions"><button type="submit" className="survey-action" disabled={status === "sending"}>{status === "sending" ? t.sending : t.send}</button>
-        <button type="button" className="survey-dismiss" disabled={status === "sending"} onClick={() => finish("hidden")}>{t.skip}</button></div>
+        <div className="survey-actions">
+          <button type="submit" className="survey-action" disabled={!hasAnswer || status === "sending"}>
+            <Icon name="send" width="18" height="18" />{status === "sending" ? t.sending : t.send}
+          </button>
+          <button type="button" className="survey-dismiss" disabled={status === "sending"} onClick={() => finish("later")}>
+            <Icon name="skip" width="18" height="18" />{t.skip}
+          </button>
+        </div>
       </form>}
     </div>
   </aside>;

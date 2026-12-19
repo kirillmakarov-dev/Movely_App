@@ -3,6 +3,7 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import { checkDrafts } from "./check-drafts.mjs";
 import { checkProfile } from "./check-profile.mjs";
+import { checkSurvey } from "./check-survey.mjs";
 
 const base = new URL(process.argv[2] || "http://127.0.0.1:3000");
 const screenshots = process.env.MOVELY_SCREENSHOTS;
@@ -110,6 +111,7 @@ try {
   console.log("Chrome passed", layouts, "layouts and all three guest flows");
   await checkDrafts(browser, base);
   await checkProfile(browser, base);
+  await checkSurvey(browser, base);
 } finally {
   await browser.close();
 }

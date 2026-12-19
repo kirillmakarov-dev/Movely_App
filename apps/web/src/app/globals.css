@@ -299,9 +299,12 @@ button:disabled { cursor: not-allowed; }
 .first-visit-inner, .survey-actions { display: flex; align-items: center; gap: .4rem 1rem; flex-wrap: wrap; }
 .first-visit-inner { padding-block: .35rem; font-size: .94rem; font-weight: 600; }
 .first-visit-inner > span:first-child { margin-inline-end: auto; }
-.survey-action, .survey-dismiss { min-height: 2.75rem; padding-inline: .75rem; border-radius: .5rem; cursor: pointer; }
+.survey-action, .survey-dismiss { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem; padding-inline: .75rem; border-radius: .5rem; cursor: pointer; }
+.survey-return { padding-block: .3rem; color: var(--brand-dark); font-weight: 600; font-size: .94rem; }
+.survey-action:disabled { background: #52617a; cursor: not-allowed; }
+.survey-action svg, .survey-dismiss svg { flex-shrink: 0; }
 .survey-action { background: var(--brand); color: white; }
-.survey-action:hover { background: var(--brand-dark); }
+.survey-action:hover:enabled { background: var(--brand-dark); }
 .survey-dismiss { text-decoration: underline; text-underline-offset: .18em; }
 .survey-form { width: min(100%, 55rem); margin: .6rem auto; display: grid; gap: .8rem; }
 .survey-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem 1rem; }
