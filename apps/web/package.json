@@ -16,6 +16,7 @@
     "referrals:local": "wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .movely-data/worker --command \"SELECT day,campaign,event,referrer,discovery,entry,total FROM referral_totals ORDER BY day DESC,campaign,event\""
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"

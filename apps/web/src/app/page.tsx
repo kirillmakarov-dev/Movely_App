@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { HomeSurvey } from "@/components/HomeSurvey";
 import Link from "@/components/SafeLink";
 import Icon from "@/components/Icon";
 import SiteFooter from "@/components/SiteFooter";
@@ -20,9 +21,9 @@ export default function HomePage() {
         <section className="home-hero" aria-labelledby="hero-heading">
           <div className="site-container hero-layout">
             <div className="hero-content">
-              <p className="hero-location">תכנון הובלות בישראל</p>
-              <h1 id="hero-heading" className="hero-title">מה תרצו להעביר?</h1>
-              <p className="hero-copy">תארו פעם אחת מה מעבירים ולאן. לאחר פתיחת השירות, מובילים מאומתים יוכלו לפנות אליכם עם הצעה.</p>
+              <p className="hero-location"><Icon name="pin" />הובלות בישראל</p>
+              <h1 id="hero-heading" className="hero-title">מה תרצו <em>להעביר?</em></h1>
+              <p className="hero-copy">בחרו סוג הובלה, הוסיפו מסלול ופריטים וקבלו סיכום שאפשר להעתיק. מתחילים בלי להירשם.</p>
               <div id="move-types" className="move-options">
                 <Link href="/request/new/apartment" className="move-option">
                   <span className="choice-icon"><Icon name="house" /></span>
@@ -31,21 +32,17 @@ export default function HomePage() {
                 </Link>
                 <Link href="/request/new/small-move" className="move-option">
                   <span className="choice-icon"><Icon name="box" /></span>
-                  <span><strong>פריט אחד או כמה פריטים</strong><small>ספה, מקרר או כמה ארגזים</small></span>
+                  <span><strong>הובלה קטנה</strong><small>ספה, מקרר או כמה ארגזים</small></span>
                   <Icon name="arrow" />
                 </Link>
               </div>
-              <p className="preview-notice"><strong>גרסת היכרות</strong> אפשר להכין טיוטה. הזמנת הובלה עדיין אינה זמינה.</p>
+              <p className="preview-notice"><Icon name="info" />אפשר להכין טיוטה עכשיו. ההזמנות עדיין סגורות.</p>
             </div>
-            <figure className="hero-figure">
-              <div className="hero-image-wrap">
-                <Image src="/images/moving-day.webp" alt="ארגזים סגורים ושמיכת הובלה ליד ספה ועץ זית בסלון" fill sizes="(max-width: 799px) calc(100vw - 32px), (max-width: 1230px) 46vw, 560px" preload className="hero-image" />
-              </div>
-              <figcaption>תמונה להמחשה שנוצרה בבינה מלאכותית.</figcaption>
-            </figure>
+            <Image className="van-illustration" width={680} height={540} src="/images/movely-van.svg" alt="" unoptimized preload />
           </div>
         </section>
 
+        <HomeSurvey />
         <section id="how-it-works" className="section-block preparation-section" aria-labelledby="prepare-heading">
           <div className="site-container">
             <h2 id="prepare-heading">איך מקבלים הצעה</h2>

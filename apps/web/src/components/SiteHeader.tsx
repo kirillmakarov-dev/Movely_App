@@ -28,7 +28,10 @@ export default function SiteHeader() {
         <Link href="/" className="brand-mark" aria-label="Movely - דף הבית"><span className="brand-symbol"><Icon name="box" /></span><span dir="ltr">movely<span className="brand-dot">.</span></span></Link>
         <nav className="desktop-nav" aria-label="ניווט ראשי">{navigation.map((item) => <Link key={item.href} href={item.href} className="nav-link">{item.label}</Link>)}</nav>
         <div className="header-controls">
-          <div className="desktop-actions"><Link href="/auth" className="button button-ghost">כניסה והרשמה</Link><Link href="/request/new" className="button button-primary">מתחילים בקשה <Icon name="arrow" /></Link></div>
+          <div className="desktop-actions">
+            <Link href="/auth" className="button button-ghost"><Icon name="user" width="19" height="19" />כניסה והרשמה</Link>
+            <Link href="/request/new" className="button button-primary">מתחילים בקשה <Icon name="arrow" /></Link>
+          </div>
           <LanguageSwitcher currentLocale={UI_LOCALE} />
           <div className="mobile-actions"><button ref={menuButton} type="button" className="menu-toggle" aria-label={menuOpen ? "סגירת תפריט" : "פתיחת תפריט"} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? "close" : "menu"} /></button></div>
         </div>

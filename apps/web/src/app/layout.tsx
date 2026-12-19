@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
 import FirstVisitSurvey from "../../acquisition/FirstVisitSurvey";
+import { HomeSurveyProvider } from "@/components/HomeSurvey";
 import LanguageSwitcher, { LanguageProvider } from "@/components/LanguageSwitcher";
 import type { Locale } from "@/lib/locale";
 import { languageHref } from "@/lib/locale-routing";
@@ -67,6 +68,7 @@ export default async function RootLayout({
   const requestHeaders = await headers();
   const locale = requestLocale(requestHeaders.get("x-movely-locale"));
   const currentPath = requestHeaders.get("x-movely-path") ?? "/";
+  const home = languageHref(currentPath.split("?")[0], "he") === "/";
   const cookies = (requestHeaders.get("cookie") ?? "").split(/;\s*/);
   const showInvitation = !cookies.includes("mv_invited=1") || cookies.some(item => item.startsWith("mv_invite="));
   return (
@@ -74,8 +76,10 @@ export default async function RootLayout({
       <body className="min-h-full text-slate-950">
         <LanguageProvider currentLocale={locale} currentPath={currentPath}>
           <div className="locale-bar"><div className="site-container"><LanguageSwitcher /></div></div>
-          <FirstVisitSurvey locale={locale} showInvitation={showInvitation} />
-          {children}
+          <HomeSurveyProvider locale={locale} showInvitation={home && showInvitation}>
+            {children}
+          </HomeSurveyProvider>
+          {!home && <FirstVisitSurvey locale={locale} showInvitation={showInvitation} />}
         </LanguageProvider>
       </body>
     </html>

@@ -18,7 +18,7 @@ export default function ForMoversPage() {
     <>
       <SiteHeader />
       <main id="main-content">
-        <header className="page-hero bg-sky-50!">
+        <header className="page-hero movers-hero">
           <div className="site-container grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="eyebrow text-sky-800">נבנה לעסקים בתחום ההובלה</p>
@@ -51,9 +51,9 @@ export default function ForMoversPage() {
         <section className="section-block">
           <div className="site-container">
             <div className="section-heading"><p className="eyebrow">תהליך העבודה</p><h2>איך Movely עובד עבור מובילים</h2></div>
-            <ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-2">
+            <ol className="mover-steps mt-10 grid gap-5 md:grid-cols-2">
               {steps.map(([number, title, copy]) => (
-                <li key={number} className="bg-white p-7 list-none">
+                <li key={number} className="list-none rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
                   <span className="text-sm font-bold tracking-widest text-sky-700">{number}</span>
                   <h3 className="mt-4 text-2xl font-bold">{title}</h3>
                   <p className="mt-3 max-w-md leading-7 text-slate-600">{copy}</p>

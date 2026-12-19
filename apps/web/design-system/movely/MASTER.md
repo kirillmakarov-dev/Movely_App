@@ -1,40 +1,38 @@
 # Movely design system
 
-Updated: 2026-10-29. Implemented source: `src/app/globals.css`.
+Updated 2026-12-19. See `src/app/globals.css` and `src/app/welcome.css`.
 
 ## Product direction
 
-A clear Hebrew-first moving-services website for adults with varying digital confidence. Calm navy and sky colors, warm everyday imagery, plain language, visible next actions. The current site is a preview; do not imply a live marketplace, actual customer activity, verified movers, payment processing, or bookings until those features exist.
+Hebrew-first moving services with English and Russian routes. The home page uses a hand-drawn moving van, indigo actions and a warm accent for small moves. Visitors can prepare their own summary. Keep booking and payments labelled as unavailable.
 
 ## Tokens
 
 | Role | Value |
 | --- | --- |
-| Text / secondary text | #0f172a / #475569 |
-| Primary / primary hover | #075985 / #0c4a6e |
-| Canvas / surface | #f6f8fa / #ffffff |
-| Hero | #eef5f6 |
-| Warm card | #faf5ed |
-| Reassurance panel | #eaf1ee |
-| Border | #dce3e9 |
+| Text / secondary text | #142248 / #495774 |
+| Primary / primary hover | #3d4fd4 / #293baa |
+| Canvas / surface | #f6f8fe / #ffffff |
+| Warm accent | #fff0d7 |
+| Border | #dce2f1 |
 
-Typography: Noto Sans Hebrew, variable, Hebrew + Latin, served from the licensed font in `public/fonts`. Body text 16px minimum; hero copy 18px. Avoid all-caps Hebrew and letter-spacing that reduces readability. Line-height 1.7–1.85 for explanatory text. Headings fluid, never clipped.
+Typography uses local Noto Sans Hebrew and Manrope Variable from Fontsource for Latin and Cyrillic. Keep explanatory text at 16px or larger. Avoid clipping long labels.
 
 ## Layout and interactions
 
 - Mobile first. Verify 320, 390, 768, 1024 and desktop widths; no hidden horizontal overflow as a workaround.
 - Containers max 1180px, gutters 16px mobile / 24px wider screens.
-- Hero: one column on mobile, text first; two columns from 1024px. Image reserves space with aspect-ratio.
+- Hero uses one column on mobile, text first, and two columns from 768px. The van has intrinsic dimensions.
 - Cards: one column mobile, two from 768px. Plain labels, icon plus text, no emoji or fake statistics.
 - Primary controls at least 48px high; prominent calls to action 56px. Keep visible keyboard focus and native zoom.
 - Inline expandable mobile navigation with labelled toggle, aria-expanded, Escape closing and focus return. Skip link leads to main content.
 - Native details/summary for FAQs; no motion needed for comprehension. Respect reduced motion.
 - Use logical CSS properties for RTL. Arrow icons point left for forward navigation in Hebrew.
-- Hebrew is the supported interface in this iteration. The incomplete EN/HE switch is hidden until translations can change the whole application consistently; this is not a claim of completed localization.
+- Test every change in Hebrew, English and Russian. Use the shared language menu. The first-visit invitation follows the move choices.
 
 ## Media
 
-`public/images/moving-day.png`: AI-generated conceptual scene, not a photograph of an actual Movely team. Display its illustration disclosure. Serve the WebP derivative using Next Image with fill, sizes, reserved aspect-ratio and preload for the hero. See `docs/VISUAL_ASSETS.md` at repository root for provenance.
+The original vector in `public/images/movely-van.svg` has a one-time route animation for visitors who allow motion. Keep the image decorative. See `docs/VISUAL_ASSETS.md` for the photography on the mover page and the sharing image.
 
 ## Outstanding release work
 
