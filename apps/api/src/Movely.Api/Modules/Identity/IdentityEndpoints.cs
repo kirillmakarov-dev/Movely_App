@@ -18,7 +18,9 @@ public static class IdentityEndpoints
             var googleAvailable = google.IsGoogleConfigured;
             context.Response.Headers.CacheControl = "no-store";
             // Development OTP logging does not constitute real SMS delivery.
-            return Results.Ok(new AuthCapabilities(policyAvailable, googleAvailable, googleAvailable ? google.ClientId : null, false));
+            var facebook = FacebookOptions.Read(configuration);
+            return Results.Ok(new AuthCapabilities(policyAvailable, googleAvailable, googleAvailable ? google.ClientId : null, false,
+                facebook.Configured, facebook.Configured ? facebook.AppId : null, facebook.Configured ? facebook.GraphVersion : null));
         }).AllowAnonymous();
 
         group.MapGet("/csrf", (HttpContext context, IAntiforgery antiforgery) =>
@@ -43,6 +45,14 @@ public static class IdentityEndpoints
             return Results.Ok(user);
         })
         .AllowAnonymous();
+
+        group.MapPost("/facebook/sign-in", async (
+            FacebookSignInRequest request, HttpContext context, IFacebookIdentityVerifier verifier,
+            IAuthService authService, CancellationToken cancellationToken) =>
+        {
+            var identity = await verifier.VerifyAsync(request.Credential, cancellationToken);
+            return Results.Ok(await authService.SignInWithFacebookAsync(identity, context, cancellationToken, request.Acceptance));
+        }).AllowAnonymous();
 
         group.MapPost("/consents", async (
             PolicyAcceptanceRequest request, ICurrentUser currentUser, Movely.Api.Data.MovelyDbContext db,

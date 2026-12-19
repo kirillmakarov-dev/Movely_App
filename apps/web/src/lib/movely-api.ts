@@ -5,6 +5,9 @@ export type AuthCapabilities = {
   policyAcceptanceAvailable: boolean;
   googleSignInAvailable: boolean;
   googleClientId: string | null;
+  facebookSignInAvailable?: boolean;
+  facebookAppId?: string | null;
+  facebookGraphVersion?: string | null;
   phoneVerificationAvailable: boolean;
 };
 
@@ -13,6 +16,11 @@ export async function getAuthCapabilities(signal?: AbortSignal) {
   if (!result || typeof result.policyAcceptanceAvailable !== "boolean" || typeof result.googleSignInAvailable !== "boolean"
     || typeof result.phoneVerificationAvailable !== "boolean" || (result.googleSignInAvailable && (typeof result.googleClientId !== "string" || !result.googleClientId.endsWith(".apps.googleusercontent.com")))) {
     throw new Error("Invalid authentication capabilities response.");
+  }
+  if (result.facebookSignInAvailable && (result.facebookSignInAvailable !== true ||
+    typeof result.facebookAppId !== "string" || !/^[1-9]\d{4,29}$/.test(result.facebookAppId) ||
+    typeof result.facebookGraphVersion !== "string" || !/^v[1-9]\d?\.0$/.test(result.facebookGraphVersion))) {
+    throw new Error("Invalid Facebook configuration.");
   }
   return result;
 }
@@ -354,7 +362,7 @@ function toApiError(status: number, payload: unknown, fallbackMessage: string) {
     LEGAL_NOT_READY: "ההרשמה והפרסום לציבור עדיין אינם פתוחים. המסמכים נמצאים בהכנה.",
     AUTH_NOT_CONFIGURED: "הכניסה לחשבון עדיין אינה זמינה. אפשר להמשיך לערוך את הטיוטה.",
     AUTH_PROVIDER_UNAVAILABLE: "שירות הכניסה אינו זמין כרגע. נסו שוב בעוד כמה דקות.",
-    INVALID_AUTH_CREDENTIAL: "לא הצלחנו לאמת את הכניסה. נסו שוב דרך Google.",
+    INVALID_AUTH_CREDENTIAL: "לא הצלחנו לאמת את הכניסה. נסו להתחבר שוב.",
     ACCOUNT_UNAVAILABLE: "הכניסה לחשבון הזה אינה זמינה.",
     SMS_NOT_CONFIGURED: "אימות טלפון עדיין אינו זמין. אפשר להמשיך לערוך את הטיוטה.",
     INVALID_PHONE_NUMBER: "בדקו את מספר הטלפון, כולל קידומת.",
@@ -475,9 +483,17 @@ export async function acceptPolicies(acceptance: PolicyAcceptance) {
   return await requestAuthWithCsrf<void>("/api/v1/auth/consents", acceptance);
 }
 
-export async function signInWithGoogle(credential: string, acceptance?: PolicyAcceptance) {
+export function signInWithGoogle(credential: string, acceptance?: PolicyAcceptance) {
+  return providerLogin("google", credential, acceptance);
+}
+
+export function signInWithFacebook(credential: string, acceptance?: PolicyAcceptance) {
+  return providerLogin("facebook", credential, acceptance);
+}
+
+async function providerLogin(provider: "google" | "facebook", credential: string, acceptance?: PolicyAcceptance) {
   try {
-    return await requestAuthWithCsrf<CurrentUser>("/api/v1/auth/google/sign-in", { credential, acceptance });
+    return await requestAuthWithCsrf<CurrentUser>(`/api/v1/auth/${provider}/sign-in`, { credential, acceptance });
   } finally {
     // Antiforgery tokens are bound to the authenticated identity. The session may
     // also have changed if the response was lost after the server issued it.

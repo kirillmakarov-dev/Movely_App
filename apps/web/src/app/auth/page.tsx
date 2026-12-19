@@ -75,7 +75,7 @@ export default function AuthPage() {
           }}>בדיקת החיבור מחדש</button>}
         </section>
         <aside className="min-w-0 bg-sky-50 p-5 sm:p-8">
-          <p className="mt-0 text-base leading-7 text-slate-700">אפשר לעיין בתנאי השימוש ובמדיניות הפרטיות לפני הכניסה. להרשמה נדרשים חשבון Google ושני אישורים נפרדים. אימות הטלפון מתבצע לפני פרסום בקשה.</p>
+          <p className="mt-0 text-base leading-7 text-slate-700">אפשר לקרוא את התנאים ומדיניות הפרטיות לפני הכניסה. בהרשמה נדרשים שני אישורים נפרדים. לפני הפרסום נדרש גם אימות טלפון.</p>
           <Link href="/request/new" className="mt-5 inline-flex min-h-12 items-center font-semibold text-sky-800 underline">הכנת בקשה בלי להתחבר</Link>
           <nav className="mt-4 flex flex-wrap gap-x-5 border-t border-sky-200 pt-2" aria-label="עזרה">
             <Link href="/terms" className="nav-link">תנאי שימוש</Link>

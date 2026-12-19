@@ -16,7 +16,8 @@ public enum UserStatus
 public enum AuthProvider
 {
     Google = 0,
-    Phone = 1
+    Phone = 1,
+    Facebook = 2
 }
 
 public enum PhoneVerificationPurpose

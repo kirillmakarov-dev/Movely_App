@@ -24,6 +24,11 @@ public static class AuthenticationExtensions
         {
             SecurityTokenHasher.Configure(sessionPepper, otpPepper);
         }
+        // The inspection endpoint includes a user credential in the query string.
+        services.AddHttpClient<IFacebookIdentityVerifier, FacebookIdentityVerifier>(client =>
+            client.MaxResponseContentBufferSize = 64 * 1024)
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
         services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
         services.AddScoped<IGoogleIdentityVerifier>(sp =>
         {

@@ -4,7 +4,10 @@ namespace Movely.Api.Modules.Identity;
 
 public sealed record GoogleIdentity(string ProviderSubject, string Email, string FirstName, string LastName);
 
-public sealed record AuthCapabilities(bool PolicyAcceptanceAvailable, bool GoogleSignInAvailable, string? GoogleClientId, bool PhoneVerificationAvailable);
+public sealed record AuthCapabilities(bool PolicyAcceptanceAvailable, bool GoogleSignInAvailable, string? GoogleClientId,
+    bool PhoneVerificationAvailable, bool FacebookSignInAvailable = false, string? FacebookAppId = null, string? FacebookGraphVersion = null);
+
+public sealed record FacebookSignInRequest(string Credential, PolicyAcceptanceRequest? Acceptance = null);
 
 public sealed record CurrentUserDto(
     Guid Id,

@@ -1,0 +1,80 @@
+[
+  {
+    "id": 3300,
+    "he": "טוענים את Facebook…",
+    "en": "Loading Facebook…",
+    "ru": "Загружаем Facebook…"
+  },
+  {
+    "id": 3301,
+    "he": "ממתינים לאישור ב-Facebook…",
+    "en": "Waiting for Facebook…",
+    "ru": "Ждём подтверждения в Facebook…"
+  },
+  {
+    "id": 3302,
+    "he": "המשך עם Facebook",
+    "en": "Continue with Facebook",
+    "ru": "Продолжить с Facebook"
+  },
+  {
+    "id": 3303,
+    "he": "בחירת Facebook לכניסה",
+    "en": "Use Facebook to sign in",
+    "ru": "Выбрать вход через Facebook"
+  },
+  {
+    "id": 3304,
+    "he": "לא הצלחנו לטעון את Facebook. נסו שוב.",
+    "en": "Facebook didn’t load. Please try again.",
+    "ru": "Не удалось загрузить Facebook. Попробуйте снова."
+  },
+  {
+    "id": 3305,
+    "he": "הכניסה לא הושלמה. אפשר לנסות שוב.",
+    "en": "Sign-in was cancelled or timed out. You can try again.",
+    "ru": "Вход не завершён. Можно попробовать ещё раз."
+  },
+  {
+    "id": 3306,
+    "he": "בחרו בהמשך כדי לאשר את הכניסה בחלון של Facebook.",
+    "en": "Choose Continue to confirm in the Facebook window.",
+    "ru": "Нажмите «Продолжить», чтобы подтвердить вход в окне Facebook."
+  },
+  {
+    "id": 3307,
+    "he": "בחירה באפשרות זו תטען את Facebook. לצורך הכניסה נקבל שם ומזהה חשבון בלבד. אין גישה לפרסום בשמכם.",
+    "en": "Choosing this option loads Facebook. We use your name and account ID for sign-in. We can’t post on your behalf.",
+    "ru": "При выборе этого способа загрузится Facebook. Для входа используем имя и идентификатор аккаунта. Публиковать от вашего имени мы не сможем."
+  },
+  {
+    "id": 3308,
+    "he": "לא הצלחנו לאמת את הכניסה. נסו להתחבר שוב.",
+    "en": "We couldn’t verify your sign-in. Please try again.",
+    "ru": "Не удалось подтвердить вход. Попробуйте ещё раз."
+  },
+  {
+    "id": 3309,
+    "he": "ליצירת חשבון חדש, אשרו את שני הסעיפים ובחרו שוב בכניסה עם Facebook.",
+    "en": "To register, confirm both items and choose Facebook again.",
+    "ru": "Чтобы зарегистрироваться, подтвердите оба пункта и снова выберите Facebook."
+  },
+  {
+    "id": 3310,
+    "he": "בחרו את שיטת הכניסה שבה נרשמתם. חשבונות Google ו-Facebook נשארים נפרדים.",
+    "en": "Use the same sign-in method each time. Google and Facebook accounts stay separate.",
+    "ru": "Входите тем же способом, что при регистрации. Аккаунты Google и Facebook остаются отдельными."
+  },
+  {
+    "id": 3311,
+    "he": "אפשרויות הכניסה יופיעו לאחר אישור שני הסעיפים.",
+    "en": "Confirm both items to see the sign-in options.",
+    "ru": "После подтверждения обоих пунктов появятся способы входа."
+  },
+  {
+    "id": 3312,
+    "he": "אפשר לקרוא את התנאים ומדיניות הפרטיות לפני הכניסה. בהרשמה נדרשים שני אישורים נפרדים. לפני הפרסום נדרש גם אימות טלפון.",
+    "en": "You can read the terms and privacy policy before signing in. Registration requires two separate confirmations. Verify your phone before publishing.",
+    "ru": "Условия и политику конфиденциальности можно прочитать до входа. Для регистрации нужны два отдельных подтверждения, а перед публикацией нужно подтвердить телефон."
+  }
+]

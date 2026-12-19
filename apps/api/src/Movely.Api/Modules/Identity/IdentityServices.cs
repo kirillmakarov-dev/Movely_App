@@ -221,32 +221,42 @@ public sealed class GoogleIdentityLinker : IGoogleIdentityLinker
             return existingIdentity.User;
         }
 
-        // Email can change or be reassigned. Only a verified provider subject links a login.
+        return await CustomerRegistration.CreateAsync(_dbContext, _clock, AuthProvider.Google, identity.ProviderSubject,
+            identity.FirstName, identity.LastName, identity.Email, cancellationToken);
+    }
+}
+
+internal static class CustomerRegistration
+{
+    internal static async Task<MovelyUser> CreateAsync(MovelyDbContext db, IClock clock, AuthProvider provider,
+        string subject, string firstName, string lastName, string? email, CancellationToken cancellationToken)
+    {
+        // Only a verified provider subject links a login. Never match by email or name.
         var user = new MovelyUser
         {
             Id = Guid.NewGuid(),
-            FirstName = identity.FirstName,
-            LastName = identity.LastName,
-            Email = identity.Email,
+            FirstName = firstName,
+            LastName = lastName,
+            Email = email,
             Role = UserRole.Customer,
             Status = UserStatus.Active,
-            CreatedAt = _clock.UtcNow,
-            UpdatedAt = _clock.UtcNow
+            CreatedAt = clock.UtcNow,
+            UpdatedAt = clock.UtcNow
         };
 
-        _dbContext.Users.Add(user);
+        db.Users.Add(user);
 
         var authIdentity = new UserAuthIdentity
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
-            Provider = AuthProvider.Google,
-            ProviderSubject = identity.ProviderSubject,
-            CreatedAt = _clock.UtcNow
+            Provider = provider,
+            ProviderSubject = subject,
+            CreatedAt = clock.UtcNow
         };
 
-        _dbContext.UserAuthIdentities.Add(authIdentity);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        db.UserAuthIdentities.Add(authIdentity);
+        await db.SaveChangesAsync(cancellationToken);
         return user;
     }
 }
@@ -254,6 +264,7 @@ public sealed class GoogleIdentityLinker : IGoogleIdentityLinker
 public interface IAuthService
 {
     Task<CurrentUserDto> SignInWithGoogleAsync(string credential, HttpContext httpContext, CancellationToken cancellationToken = default, PolicyAcceptanceRequest? acceptance = null);
+    Task<CurrentUserDto> SignInWithFacebookAsync(FacebookIdentity identity, HttpContext httpContext, CancellationToken cancellationToken, PolicyAcceptanceRequest? acceptance);
     Task<RequestPhoneCodeResponse> RequestPhoneCodeAsync(Guid userId, string phone, bool includeDebugCode, CancellationToken cancellationToken = default);
     Task<VerifyPhoneCodeResponse> VerifyPhoneCodeAsync(Guid userId, string phone, string code, CancellationToken cancellationToken = default);
     Task LogoutAsync(HttpContext httpContext, CancellationToken cancellationToken = default);
@@ -307,8 +318,28 @@ public sealed class AuthService : IAuthService
             ConsentPolicy.Validate(acceptance);
         }
         var googleIdentity = await _googleIdentityVerifier.VerifyAsync(credential, cancellationToken);
+        return await FinishSignInAsync(AuthProvider.Google, googleIdentity.ProviderSubject, httpContext, cancellationToken, acceptance,
+            () => _googleIdentityLinker.LinkOrCreateUserAsync(googleIdentity, cancellationToken));
+    }
+
+    public Task<CurrentUserDto> SignInWithFacebookAsync(FacebookIdentity identity, HttpContext httpContext,
+        CancellationToken cancellationToken, PolicyAcceptanceRequest? acceptance)
+    {
+        if (acceptance is not null)
+        {
+            _consentReleaseGate.EnsureAvailable();
+            ConsentPolicy.Validate(acceptance);
+        }
+        return FinishSignInAsync(AuthProvider.Facebook, identity.Subject, httpContext, cancellationToken, acceptance,
+            () => CustomerRegistration.CreateAsync(_dbContext, _clock, AuthProvider.Facebook, identity.Subject,
+                identity.FirstName, identity.LastName, null, cancellationToken));
+    }
+
+    private async Task<CurrentUserDto> FinishSignInAsync(AuthProvider provider, string subject, HttpContext httpContext,
+        CancellationToken cancellationToken, PolicyAcceptanceRequest? acceptance, Func<Task<MovelyUser>> createUser)
+    {
         var existingIdentity = await _dbContext.UserAuthIdentities.Include(x => x.User)
-            .SingleOrDefaultAsync(x => x.Provider == AuthProvider.Google && x.ProviderSubject == googleIdentity.ProviderSubject, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Provider == provider && x.ProviderSubject == subject, cancellationToken);
         var existingUser = existingIdentity?.User;
         // Signing into an existing account must remain possible to request help or
         // exercise privacy choices without accepting a new policy. Creating an
@@ -321,7 +352,7 @@ public sealed class AuthService : IAuthService
         await using var transaction = _dbContext.Database.IsRelational()
             ? await _dbContext.Database.BeginTransactionAsync(cancellationToken) : null;
         // Never invoke a create-capable linker on the consent-free login path.
-        var user = existingUser ?? await _googleIdentityLinker.LinkOrCreateUserAsync(googleIdentity, cancellationToken);
+        var user = existingUser ?? await createUser();
         if (user.Status != UserStatus.Active)
             throw new ApiException("ACCOUNT_UNAVAILABLE", "This account is unavailable.", 403);
         if (acceptance is not null && !await ConsentPolicy.HasCurrentAsync(_dbContext, user.Id, cancellationToken))

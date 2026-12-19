@@ -1,4 +1,6 @@
 /* Forms and workspaces share the public site's actions, spacing and focus colours. */
+.facebook-button { width: 100%; background: #0759c6; color: white; }
+.facebook-button:hover { background: #06449a; }
 html:lang(he) :is(.hero-title, .page-title, .section-heading h2, .mover-callout h2, .preparation-section h2) { letter-spacing: -.02em; }
 :where(button, input, select, textarea) { accent-color: var(--brand); }
 :where(button, a, summary):active { filter: brightness(.96); }
@@ -84,6 +86,14 @@ body:has(.mover-mobile) .first-visit { padding-bottom: calc(5rem + env(safe-area
   .quick-items button { font-size: .88rem; padding: .7rem; gap: .45rem; }
   .wizard-actions .button { padding-inline: .7rem; min-width: 0; }
   .request-flow-page #wizard { border-radius: 18px; }
+}
+@media (max-width: 560px) {
+  .business-header { display: grid; justify-content: stretch; padding-block-start: .75rem; }
+  .business-header > div { display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
+  .business-header .brand-mark { font-size: 1.5rem; white-space: nowrap; }
+  .business-header > div:first-child p { margin: 0; text-align: end; letter-spacing: .03em; }
+  .business-header .button { padding-inline: .25rem; font-size: .92rem; }
+  .business-header + main { padding-block-start: 1.25rem; }
 }
 @media (max-width: 370px) {
   .wizard-actions { grid-template-columns: 1fr; }

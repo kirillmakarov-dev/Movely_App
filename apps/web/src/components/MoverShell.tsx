@@ -34,7 +34,7 @@ export default function MoverShell({ children }: { children: React.ReactNode }) 
       </aside>
 
       <div className="min-w-0">
-        <header className="flex min-h-18 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-10">
+        <header className="business-header flex min-h-18 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-10">
           <div className="lg:hidden">
             {brand}
             <p className="text-[10px] font-bold uppercase tracking-widest text-sky-700">עסק מובילים</p>
