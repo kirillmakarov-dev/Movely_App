@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { checkDrafts } from "./check-drafts.mjs";
 
 const base = new URL(process.argv[2] || "http://127.0.0.1:3000");
 const screenshots = process.env.MOVELY_SCREENSHOTS;
@@ -106,6 +107,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log("Chrome passed", layouts, "layouts and all three guest flows");
+  await checkDrafts(browser, base);
 } finally {
   await browser.close();
 }

@@ -4,6 +4,7 @@ import Link from "@/components/SafeLink";
 import Icon from "@/components/Icon";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import ResumeMoves from "@/components/ResumeMoves";
 
 const questions = [
   ["צריך להירשם לפני שמתחילים?", "לא. אפשר להתחיל לתאר את ההובלה בלי חשבון. כדי לשמור את הבקשה בשרת צריך להתחבר, ולפני הפרסום צריך גם לאמת את מספר הטלפון."],
@@ -24,6 +25,7 @@ export default function HomePage() {
               <p className="hero-location"><Icon name="pin" />הובלות בישראל</p>
               <h1 id="hero-heading" className="hero-title">מה תרצו <em>להעביר?</em></h1>
               <p className="hero-copy">בחרו סוג הובלה, הוסיפו מסלול ופריטים וקבלו סיכום שאפשר להעתיק. מתחילים בלי להירשם.</p>
+              <ResumeMoves />
               <div id="move-types" className="move-options">
                 <Link href="/request/new/apartment" className="move-option">
                   <span className="choice-icon"><Icon name="house" /></span>

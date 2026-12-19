@@ -1,8 +1,25 @@
 import type { ReactNode, SVGProps } from "react";
 
 type IconName = "arrow" | "house" | "box" | "shield" | "check" | "truck" | "menu" | "close" | "help" | "pin" | "info" | "user" | "globe"
-  | "sofa" | "fridge" | "washer";
+  | "sofa" | "fridge" | "washer" | "save" | "download" | "open" | "skip" | "clock" | "plus" | "trash"
+  | "edit" | "copy" | "send" | "reload" | "logout" | "phone" | "list" | "calendar" | "resume";
 const paths: Record<IconName, ReactNode> = {
+  save: <path d="M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 0v6h9V3M7 21v-8h10v8" />,
+  download: <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />,
+  open: <path d="M3 19V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H4Z" />,
+  skip: <path d="m5 5 9 7-9 7V5ZM19 5v14" />,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  trash: <path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7" />,
+  edit: <path d="m4 16 12-12a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Zm10-10 4 4" />,
+  copy: <><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2" /></>,
+  send: <path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3" />,
+  reload: <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />,
+  logout: <path d="M10 3H4v18h6m0-9h11m-5-5 5 5-5 5" />,
+  phone: <><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2" /></>,
+  list: <path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1" />,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2" /></>,
+  resume: <path d="M3 4v6h6M3 10a9 9 0 1 1 1.3 7M12 8v5l3 2" />,
   sofa: <path d="M4 10V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3m-14 4h12v-2a2 2 0 0 1 4 0v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4a2 2 0 0 1 4 0v2Zm-1 5v2m14-2v2" />,
   fridge: <><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M5 10h14m-10-5v2m0 6v3" /></>,
   washer: <><rect x="4" y="2" width="16" height="20" rx="3"/><circle cx="12" cy="14" r="5"/><path d="M8 6h3m5 0h.1M8 14q1.5-1.5 4 0t4 0" /></>,

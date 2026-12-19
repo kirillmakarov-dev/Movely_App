@@ -1,4 +1,4 @@
-import { clearLocalDraft, readLocalDraft, saveLocalDraft } from "./local-draft";
+import { clearLocalDraft, exportMoveDraft, importMoveDraft, readLocalDraft, saveLocalDraft } from "./local-draft";
 import type { FormState } from "./request-flow-types";
 
 const KEY = "movely.anonymous-draft.v1";
@@ -67,6 +67,45 @@ test.each([
     expect(readLocalDraft(1000)).toMatchObject({ version: 2, step: expected, expiresAt: 10000,
       form: { requestType, pickup: location, apartmentRooms: 3, customerComment: "Handle carefully", pendingPhotos: [] } });
   });
+});
+
+test("keeps a separate draft for each move type and removes only the chosen copy", () => {
+  const now = Date.now() - 10;
+  saveLocalDraft(form, 2, now);
+  saveLocalDraft({ ...form, requestType: "SmallMove", customerComment: "Second" }, 3, now + 5);
+  expect(readLocalDraft(now + 6, "ApartmentMove")?.form.customerComment).toBe("Handle carefully");
+  expect(readLocalDraft(now + 6, "SmallMove")?.form.customerComment).toBe("Second");
+  expect(readLocalDraft(now + 6)?.step).toBe(3);
+  clearLocalDraft("ApartmentMove");
+  expect(readLocalDraft(now + 6, "ApartmentMove")).toBeNull();
+  expect(readLocalDraft(now + 6, "SmallMove")?.step).toBe(3);
+  clearLocalDraft();
+  expect(readLocalDraft(now + 6)).toBeNull();
+});
+
+test("a failed autosave does not erase the last good copy", () => {
+  saveLocalDraft(form, 2);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Quota"); });
+  expect(saveLocalDraft({ ...form, customerComment: "Changed" }, 4)).toBe(false);
+  expect(readLocalDraft()?.step).toBe(2);
+});
+
+test("a visitor can reopen a portable draft without retaining identity or consent", () => {
+  const extra = { ...form, userId: "other-account", shareContacts: true, customerComment: "Keep me",
+    pickup: { ...form.pickup, token: "secret" } };
+  const contents = exportMoveDraft(extra, 3)!;
+  expect(contents).not.toMatch(/secret|other-account|shareContacts|private-photo/);
+  expect(importMoveDraft(contents)).toMatchObject({ step: 3, form: { pickup: location, customerComment: "Keep me", pendingPhotos: [] } });
+  expect(window.sessionStorage.length).toBe(0);
+  const data = JSON.parse(contents);
+  for (const invalid of [{ ...data, step: 6 }, { ...data, format: "other" },
+    { ...data, form: { ...data.form, moveDate: "not-a-date" } },
+    { ...data, form: { ...data.form, preferredTime: "bad" } },
+    { ...data, form: { ...data.form, smallMoveItems: [null] } }]) {
+    expect(importMoveDraft(JSON.stringify(invalid))).toBeNull();
+  }
+  expect(importMoveDraft("x".repeat(250001))).toBeNull();
+  expect(importMoveDraft("{")).toBeNull();
 });
 
 test("new drafts cannot restore a false publication confirmation", () => {

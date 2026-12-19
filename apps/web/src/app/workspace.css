@@ -102,3 +102,58 @@ body:has(.mover-mobile) .first-visit { padding-bottom: calc(5rem + env(safe-area
 @media (min-width: 1024px) {
   body:has(.mover-mobile) .first-visit { padding-bottom: 0; }
 }
+
+/* Draft controls remain reachable even on a long inventory step. */
+.wizard-line, .resume-moves, .file-actions, .saved-notice {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .55rem;
+}
+.wizard-line { justify-content: space-between; }
+#wizard > div:first-child > div { width: 100%; min-width: 0; }
+.wizard-line > p { font-weight: 700; }
+.wizard-line .draft-shortcut, .skip-step, .resume-moves > span, .step-state, .saved-notice,
+.draft-title, .item-label, #wizard button:has(> svg:is([data-icon=trash],[data-icon=plus])) {
+  display: inline-flex; align-items: center; gap: .45rem;
+}
+.draft-shortcut, .skip-step, .resume-moves a {
+  min-height: 44px; color: var(--brand-dark); font-weight: 700; font-size: .92rem;
+}
+.draft-shortcut { background: #eef2ff; border-radius: 12px; padding-inline: .85rem; }
+.draft-shortcut:disabled { opacity: .58; }
+.draft-shortcut:not(:disabled):hover { background: var(--brand-light); }
+.skip-step { margin-top: .6rem; padding-inline: .2rem; }
+.skip-step:hover, .resume-moves a:hover, .saved-notice a { text-decoration: underline; text-underline-offset: .22em; }
+.skip-step + .wizard-actions { margin-top: .45rem; }
+html:dir(rtl) svg[data-icon=skip], html:dir(rtl) svg[data-icon=send] { transform: scaleX(-1); }
+.back-icon { rotate: 180deg; }
+.step-progress [data-missing=true] { background: #e59d41; }
+.wizard-step-tabs button { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.step-state { font-size: .83rem; color: #914609; }
+.step-state svg[data-icon=check], .saved-notice, .resume-moves { color: #106552; }
+.step-state svg, .draft-shortcut svg, .skip-step svg, .draft-files svg, .draft-title svg, .saved-notice svg,
+.resume-moves svg, .draft-preference svg { width: 19px; height: 19px; }
+.draft-title { font-weight: 800; font-size: 1.1rem; margin-bottom: .65rem; scroll-margin: 7rem; }
+.draft-preference:focus-within { border-color: #97a8ff; }
+.draft-files { border-block-start: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.draft-files h4 { font-weight: 800; }
+.draft-files p, .saved-notice { font-size: .93rem; line-height: 1.6; margin-top: .4rem; }
+.file-actions { margin-block: .95rem; }
+.file-actions .button { padding-inline: .85rem; font-size: .95rem; background: white; }
+.file-actions .button:hover { background: var(--brand-light); }
+.resume-moves { margin-top: 1.25rem; border-radius: 15px; background: #e2f7f0; padding: .45rem 1rem; font-size: .94rem; }
+.resume-moves > span { font-weight: 600; }
+.resume-moves > a { display: flex; align-items: center; }
+.item-label > svg { color: var(--brand); }
+#wizard [aria-pressed=true] .item-label > svg { color: inherit; }
+#wizard button:has(> svg[data-icon=trash]) { min-height: 44px; align-self: flex-start; }
+#wizard button:has(> svg[data-icon=trash]):hover { color: #9f2733; border-color: #e7b9bd; background: #fff6f6; }
+#wizard :is(.wizard-actions button, .item-label, .step-state) { overflow-wrap: anywhere; }
+#wizard .wizard-actions .button-primary:first-child, .wizard-actions > div:first-child .button-primary { grid-column: -2 / -1; }
+@media(max-width: 600px) {
+  #wizard div.flex:has(> button > svg[data-icon=trash]) { flex-direction: column; }
+  #wizard div.flex:has(> button > svg[data-icon=trash]) > div { width: 100%; }
+  #wizard button:has(> svg[data-icon=trash]) { align-self: flex-end; }
+  .file-actions .button { width: 100%; }
+  .wizard-line { gap: .2rem; }
+  .wizard-line .draft-shortcut { font-size: .85rem; padding-inline: .55rem; }
+  .wizard-line > p { font-size: .85rem; }
+}

@@ -14,7 +14,8 @@ import { israelCalendarDate } from "@/lib/israel-calendar-date";
 import { flowStepsForType } from "./request-flow-steps";
 import { validateRequest, type RequestIssue } from "./request-validation";
 import type { FormState } from "./request-flow-types";
-import { clearLocalDraft, readLocalDraft, saveLocalDraft } from "./local-draft";
+import { clearLocalDraft, exportMoveDraft, importMoveDraft, readLocalDraft, saveLocalDraft } from "./local-draft";
+import DraftFileActions from "@/components/DraftFileActions";
 import MoverMessage from "@/components/MoverMessage";
 import { UI_LOCALE } from "@/lib/locale";
 import SiteHeader from "@/components/SiteHeader";
@@ -123,16 +124,10 @@ function inferStepIndex(request: MoveRequestResponse) {
     return stepCountForType(request.requestType) - 1;
   }
 
-  const hasRoute = Boolean(version.pickup?.city && version.pickup?.exactAddress && version.destination?.city && version.destination?.exactAddress);
-  if (request.requestType === "SmallMove") {
-    if (version.smallMoveItems.length === 0) return 1;
-    if (!hasRoute) return 2;
-  } else {
-    if (!hasRoute) return 1;
-    if (!version.apartmentMove?.numberOfRooms) return 2;
-  }
-  if (!version.schedule.moveDate) return 3;
-  return 4;
+  const steps = flowStepsForType(request.requestType);
+  const issues = validateRequest(hydrateFromRequest(request), true);
+  const firstMissing = steps.findIndex(step => issues.some(issue => issue.step === step.key));
+  return firstMissing < 0 ? 4 : firstMissing;
 }
 
 function LoadingState() {
@@ -186,6 +181,8 @@ export default function CustomerRequestFlow({
   const [requestedStepIndex, setStepIndex] = useState(initialRequestType ? 1 : 0);
   const [rememberDraft, setRememberDraft] = useState(false);
   const [draftSaveFailed, setDraftSaveFailed] = useState(false);
+  const draftPanel = useRef<HTMLHeadingElement>(null);
+  const [savedMessage, setSavedMessage] = useState(false);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const stepNavigation = useRef<HTMLDetailsElement>(null);
   const previousStep = useRef(requestedStepIndex);
@@ -215,8 +212,15 @@ export default function CustomerRequestFlow({
   const currentStep = steps[stepIndex] ?? steps[0];
   const extraSelectionCount = [form.furnitureDisassembly, form.furnitureAssembly, form.packingAssistance, form.packingMaterials].filter(Boolean).length + form.specialItems.length;
 
-  const fieldIssues = validationMode || currentStep.key === "review"
-    ? validateRequest(form, validationMode === "complete" || currentStep.key === "review") : [];
+  const requiredIssues = useMemo(() => validateRequest(form, true), [form]);
+  const fieldIssues = validationMode === "complete" || currentStep.key === "review"
+    ? requiredIssues : validationMode ? validateRequest(form, false) : [];
+  const incomplete = (key: string) => requiredIssues.some(issue => issue.step === key);
+  const unsaved = activeRequest
+    ? JSON.stringify(buildUpdatePayload(form, activeRequest.currentVersion)) !==
+      JSON.stringify(buildUpdatePayload(hydrateFromRequest(activeRequest), activeRequest.currentVersion))
+    : JSON.stringify(form) !== JSON.stringify({ ...makeFormState(), requestType: initialRequestType });
+  const canSkip = !!form.requestType && ["items", "contents", "route", "schedule"].includes(currentStep.key);
 
 
   function focusIssue(issue: RequestIssue) {
@@ -275,16 +279,14 @@ export default function CustomerRequestFlow({
   useEffect(() => {
     const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
       if (publishedMode) { if (publishedEdit.dirty && !publishedEdit.saved) { event.preventDefault(); event.returnValue = ""; } return; }
-      const unsavedServerChanges = user && (!activeRequest ||
-        JSON.stringify(buildUpdatePayload(form, activeRequest.currentVersion)) !== JSON.stringify(buildUpdatePayload(hydrateFromRequest(activeRequest), activeRequest.currentVersion)));
-      if (form.requestType && (unsavedServerChanges || (!user && (!rememberDraft || draftSaveFailed)))) {
+      if (unsaved && (user || !rememberDraft || draftSaveFailed)) {
         event.preventDefault();
         event.returnValue = "";
       }
     };
     window.addEventListener("beforeunload", warnBeforeLeaving);
     return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
-  }, [user, form, activeRequest, rememberDraft, draftSaveFailed, publishedMode, publishedEdit.dirty, publishedEdit.saved]);
+  }, [user, unsaved, rememberDraft, draftSaveFailed, publishedMode, publishedEdit.dirty, publishedEdit.saved]);
 
   useEffect(() => {
     if (publishedMode || initialRequestId !== null) return;
@@ -298,7 +300,7 @@ export default function CustomerRequestFlow({
         setUser(currentUser);
         if (currentUser) {
           void getMyMoveRequests(controller.signal).then((requests) => {
-            if (!controller.signal.aborted) setDrafts(requests);
+            if (!controller.signal.aborted) setDrafts(requests.filter(request => request.status === "Draft"));
           }).catch(() => { /* The form remains available if listing drafts fails. */ });
           setStatusText(
             currentUser.phoneVerified
@@ -314,8 +316,8 @@ export default function CustomerRequestFlow({
       if (authenticated) {
         clearLocalDraft();
       } else {
-        const saved = readLocalDraft();
-        if (saved && (!initialRequestType || saved.form.requestType === initialRequestType)) {
+        const saved = readLocalDraft(Date.now(), initialRequestType);
+        if (saved) {
           setForm(saved.form);
           setStepIndex(saved.step);
           setRememberDraft(true);
@@ -388,7 +390,7 @@ export default function CustomerRequestFlow({
     if (initialRequestId !== null) return;
     try {
       const requestList = await getMyMoveRequests();
-      setDrafts(requestList);
+      setDrafts(requestList.filter(request => request.status === "Draft"));
     } catch {
       // Keep the current list if refresh fails.
     }
@@ -399,6 +401,21 @@ export default function CustomerRequestFlow({
   }
 
   function selectRequestType(requestType: MoveRequestType) {
+    if (!publishedMode && !user && form.requestType !== requestType) {
+      const previous = readLocalDraft(Date.now(), requestType);
+      if (previous) {
+        if (unsaved && (!rememberDraft || draftSaveFailed) && !window.confirm("פתיחת הטיוטה תחליף את הפרטים בעמוד. להמשיך?")) return;
+        setForm(previous.form);
+        setStepIndex(previous.step);
+        setRememberDraft(true);
+        setDraftSaveFailed(false);
+        setValidationMode(null);
+        setBanner(null);
+        setStatusText("הטיוטה שוחזרה מהכרטיסייה הזאת.");
+        return;
+      }
+      if (form.requestType) setRememberDraft(false);
+    }
     updateForm({ requestType });
     if (publishedMode) { setBanner({ tone: "info", title: "סוג ההובלה עודכן בטופס בלבד", message: "הפרטים של שני הסוגים נשארים בעמוד. רק בשמירה הסופית תוחלף תכולת הגרסה לפי הסוג שנבחר, לאחר אישור מפורש." }); return; }
     setBanner({
@@ -426,12 +443,9 @@ export default function CustomerRequestFlow({
     }
 
     const created = await createMoveRequest(form.requestType);
-    const updated = await updateMoveRequest(created.id, buildUpdatePayload(form));
-    setActiveRequest(updated);
-    setForm(hydrateFromRequest(updated));
-    setStepIndex((current) => Math.min(current, stepCountForType(updated.requestType) - 1));
-    await refreshDrafts();
-    return updated;
+    // Retain the allocated ID even if the following update needs to be retried.
+    setActiveRequest(created);
+    return created;
   }
 
   async function saveCurrentStep() {
@@ -450,8 +464,49 @@ export default function CustomerRequestFlow({
     const updated = await updateMoveRequest(savedRequest.id, buildUpdatePayload(form, savedRequest.currentVersion));
     setActiveRequest(updated);
     setForm(hydrateFromRequest(updated));
-    await refreshDrafts();
+    void refreshDrafts();
     return updated;
+  }
+
+  async function saveForLater() {
+    if (workflowBusy || publishedMode || publishState) return;
+    if (!user) {
+      draftPanel.current?.focus({ preventScroll: true });
+      draftPanel.current?.scrollIntoView?.({ block: "center" });
+      return;
+    }
+    if (!form.requestType || rejectInvalidFields(false)) return;
+    setBusyAction("שומרים");
+    setBanner(null);
+    setSavedMessage(false);
+    try {
+      if (await saveCurrentStep()) {
+        setSavedMessage(true);
+        setStatusText("הטיוטה נשמרה בחשבון. אפשר להמשיך מרשימת הבקשות.");
+      }
+    } catch (error) {
+      const message = normalizeApiError(error);
+      setBanner(message);
+      setStatusText(message.message);
+    } finally { setBusyAction(null); }
+  }
+
+  function restoreFile(raw: string) {
+    const saved = importMoveDraft(raw);
+    if (!saved || user || initialRequestId || publishedMode) return "invalid" as const;
+    if ((unsaved || rememberDraft) && !window.confirm("פתיחת הטיוטה תחליף את הפרטים בעמוד. להמשיך?")) return "cancelled" as const;
+    setRememberDraft(false);
+    setDraftSaveFailed(false);
+    setValidationMode(null);
+    setSharingChoice(null);
+    setPolicyChoice(emptyPolicyChoice);
+    setFocusRequest(null);
+    setForm(saved.form);
+    setStepIndex(saved.step);
+    setBanner({ tone: "success", title: "הטיוטה נפתחה", message: "בדקו את הפרטים והתאריך לפני המשך המילוי." });
+    setStatusText("הקובץ נפתח בעמוד בלבד. כדי לשמור שינויים הורידו עותק חדש.");
+    stepHeading.current?.focus();
+    return "restored" as const;
   }
 
   async function handleContinue() {
@@ -480,7 +535,7 @@ export default function CustomerRequestFlow({
       if (user && form.requestType) {
         await saveCurrentStep();
       } else {
-        setStatusText("עובדים מקומית. התחברו כשתהיו מוכנים לשמור.");
+        setStatusText(rememberDraft && !draftSaveFailed ? "השינויים נשמרים בכרטיסייה הזאת." : "עובדים מקומית. התחברו כשתהיו מוכנים לשמור.");
       }
       setStepIndex((current) => Math.min(current + 1, publishStepIndex));
       setBanner({
@@ -505,9 +560,15 @@ export default function CustomerRequestFlow({
   }
 
   async function handleResumeDraft(requestId: string) {
+    if (unsaved && !window.confirm("פתיחת הטיוטה תחליף את הפרטים בעמוד. להמשיך?")) return;
     setBusyAction("טוענים טיוטה");
     try {
       const request = await getMoveRequest(requestId);
+      if (!user || request.id !== requestId || request.customerUserId !== user.id || request.status !== "Draft") {
+        throw new Error("לא ניתן להמשיך את הטיוטה הזאת. בדקו את רשימת הבקשות בחשבון.");
+      }
+      setSharingChoice(null);
+      setSavedMessage(false);
       setActiveRequest(request);
       setForm(hydrateFromRequest(request));
       setValidationMode(null);
@@ -542,6 +603,7 @@ export default function CustomerRequestFlow({
       await logout();
       clearLocalDraft();
       setRememberDraft(false);
+      setSavedMessage(false);
       setForm(makeFormState());
       setValidationMode(null);
       setFocusRequest(null);
@@ -643,6 +705,7 @@ export default function CustomerRequestFlow({
     setSharingChoice(null);
     clearLocalDraft();
     setRememberDraft(false);
+    setSavedMessage(false);
     setActiveRequest(null);
     setPublishState(null);
     setForm(makeFormState());
@@ -739,7 +802,7 @@ export default function CustomerRequestFlow({
               aria-describedby={[cityProps["aria-describedby"], `${localityListId}-hint`].filter(Boolean).join(" ")}
               list={localityListId}
               autoComplete={`section-${prefix} address-level2`}
-              value={data.city ?? ""}
+              maxLength={120} value={data.city ?? ""}
               onChange={(event) =>
                 setForm((current) => ({
                   ...current,
@@ -756,7 +819,7 @@ export default function CustomerRequestFlow({
               aria-label={`${title} כתובת מדויקת`}
               aria-required="true"
               autoComplete={`section-${prefix} street-address`}
-              value={data.exactAddress ?? ""}
+              maxLength={300} value={data.exactAddress ?? ""}
               onChange={(event) =>
                 setForm((current) => ({
                   ...current,
@@ -800,7 +863,9 @@ export default function CustomerRequestFlow({
                       ...current,
                       [prefix]: {
                         ...current[prefix],
-                        hasElevator: value === "כן",
+                        hasElevator: current[prefix].hasElevator === (value === "כן") ? null : value === "כן",
+                        elevatorFurnitureSuitability: value === "כן" && current[prefix].hasElevator !== true
+                          ? current[prefix].elevatorFurnitureSuitability : "Unknown",
                       },
                     }))
                   }
@@ -832,6 +897,7 @@ export default function CustomerRequestFlow({
                       ...current,
                       [prefix]: {
                         ...current[prefix],
+                        hasElevator: option.value === "Yes" ? true : current[prefix].hasElevator,
                         elevatorFurnitureSuitability: option.value,
                       },
                     }))
@@ -849,7 +915,7 @@ export default function CustomerRequestFlow({
           </div>
           <label className="space-y-2">
             {renderInputLabel("מדרגות / הערות גישה", "תארו מדרגות, פניות חדות או מגבלות גישה אחרות.")}
-            <textarea
+            <textarea {...fieldProps(`${prefix}.stairsInfo`)} maxLength={500}
               aria-label={`${title} מדרגות או הערות גישה`}
               value={data.stairsInfo ?? ""}
               onChange={(event) =>
@@ -861,10 +927,11 @@ export default function CustomerRequestFlow({
               rows={3}
               className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
             />
+            {renderFieldError(`${prefix}.stairsInfo`)}
           </label>
           <label className="space-y-2">
             {renderInputLabel("גישה למשאית / חניה", "תארו את מסלול ההעמסה ואת הגישה מהכביש.")}
-            <textarea
+            <textarea {...fieldProps(`${prefix}.truckAccessInfo`)} maxLength={500}
               aria-label={`${title} גישה למשאית או חניה`}
               value={data.truckAccessInfo ?? ""}
               onChange={(event) =>
@@ -876,6 +943,7 @@ export default function CustomerRequestFlow({
               rows={3}
               className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
             />
+            {renderFieldError(`${prefix}.truckAccessInfo`)}
           </label>
           <label className="space-y-2">
             {renderInputLabel("מרחק חניה", "כמה רחוקה המשאית מהכניסה?")}
@@ -946,7 +1014,7 @@ export default function CustomerRequestFlow({
                   </label>
                   <label className="space-y-2">
                     {renderInputLabel("שם / תיאור", "שם ברור של הפריט עוזר למובילים להעריך את המאמץ.")}
-                    <input
+                    <input {...fieldProps(`smallMoveItems.${item.id}.name`)} maxLength={160}
                       value={item.name}
                       onChange={(event) =>
                         setForm((current) => ({
@@ -958,6 +1026,7 @@ export default function CustomerRequestFlow({
                       }
                       className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
                     />
+                    {renderFieldError(`smallMoveItems.${item.id}.name`)}
                   </label>
                 </div>
                 <div className="max-w-32">
@@ -1013,7 +1082,7 @@ export default function CustomerRequestFlow({
                 }
                 className="rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
               >
-                הסרה
+                <Icon name="trash" width="17" height="17" />הסרה
               </button>
             </div>
           </div>
@@ -1025,7 +1094,7 @@ export default function CustomerRequestFlow({
           onClick={() => add()}
           className="rounded-full border border-dashed border-slate-300 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
         >
-          הוסיפו פריט נוסף
+          <Icon name="plus" width="18" height="18" />הוסיפו פריט נוסף
         </button>
       </div>
     );
@@ -1105,7 +1174,7 @@ export default function CustomerRequestFlow({
                     : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
                 }`}
               >
-                <p className="font-semibold">{option.label}</p>
+                <p className="item-label font-semibold"><Icon name={selected ? "check" : "plus"} width="18" height="18" />{option.label}</p>
                 <p className={`mt-1 text-sm leading-6 ${selected ? "text-slate-200" : "text-slate-500"}`}>
                   {option.hint}
                 </p>
@@ -1125,7 +1194,7 @@ export default function CustomerRequestFlow({
                   <div className="grid gap-3 md:grid-cols-2">
                     <label className="space-y-2">
                       {renderInputLabel("שם תצוגה", "שנו את השם אם צריך עוד פירוט.")}
-                      <input
+                      <input {...fieldProps(`apartmentInventory.${item.id}.name`)} maxLength={160}
                         value={item.name}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -1137,10 +1206,11 @@ export default function CustomerRequestFlow({
                         }
                         className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
                       />
+                      {renderFieldError(`apartmentInventory.${item.id}.name`)}
                     </label>
                     <label className="space-y-2">
                       {renderInputLabel("תיאור", "מידע נוסף אופציונלי.")}
-                      <input
+                      <input {...fieldProps(`apartmentInventory.${item.id}.description`)} maxLength={500}
                         value={item.description}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -1152,6 +1222,7 @@ export default function CustomerRequestFlow({
                         }
                         className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
                       />
+                      {renderFieldError(`apartmentInventory.${item.id}.description`)}
                     </label>
                   </div>
                 </div>
@@ -1165,7 +1236,7 @@ export default function CustomerRequestFlow({
                   }
                 className="rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
               >
-                  הסרה
+                  <Icon name="trash" width="17" height="17" />הסרה
                 </button>
               </div>
               {renderInventoryNumbers("apartmentInventory", item)}
@@ -1267,7 +1338,7 @@ export default function CustomerRequestFlow({
                     : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
                 }`}
               >
-                <p className="font-semibold">{option.label}</p>
+                <p className="item-label font-semibold"><Icon name={selected ? "check" : "plus"} width="18" height="18" />{option.label}</p>
                 <p className={`mt-1 text-sm leading-6 ${selected ? "text-slate-200" : "text-slate-500"}`}>
                   סמנו כשהמוביל צריך לתכנן טיפול מיוחד.
                 </p>
@@ -1288,7 +1359,7 @@ export default function CustomerRequestFlow({
                   <div className="grid gap-3 md:grid-cols-2">
                     <label className="space-y-2">
                       {renderInputLabel("שם תצוגה", "שנו את השם אם צריך עוד פירוט.")}
-                      <input
+                      <input {...fieldProps(`specialItems.${item.id}.name`)} maxLength={160}
                         value={item.name}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -1300,10 +1371,11 @@ export default function CustomerRequestFlow({
                         }
                         className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
                       />
+                      {renderFieldError(`specialItems.${item.id}.name`)}
                     </label>
                     <label className="space-y-2">
                       {renderInputLabel("תיאור", "מידע נוסף אופציונלי.")}
-                      <input
+                      <input {...fieldProps(`specialItems.${item.id}.description`)} maxLength={500}
                         value={item.description}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -1315,6 +1387,7 @@ export default function CustomerRequestFlow({
                         }
                         className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-950/10"
                       />
+                      {renderFieldError(`specialItems.${item.id}.description`)}
                     </label>
                   </div>
                 </div>
@@ -1328,7 +1401,7 @@ export default function CustomerRequestFlow({
                   }
                 className="rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
               >
-                  הסרה
+                  <Icon name="trash" width="17" height="17" />הסרה
                 </button>
               </div>
               {renderInventoryNumbers("specialItems", item)}
@@ -1368,6 +1441,13 @@ export default function CustomerRequestFlow({
               </button>
             ))}
           </div>
+          <select className="field-control mt-3" aria-label="מספר חדרים מ־9 עד 20"
+            value={form.apartmentRooms && form.apartmentRooms > 8 ? form.apartmentRooms : ""}
+            onChange={event => updateForm({ apartmentRooms: Number(event.target.value) || null })}>
+            <option value="">מספר חדרים נוסף</option>
+            {Array.from({ length: 12 }, (_, index) => index + 9).map(rooms =>
+              <option value={rooms} key={rooms}>{`${rooms} חדרים`}</option>)}
+          </select>
           {renderFieldError("apartmentRooms")}
         </fieldset>
 
@@ -1508,7 +1588,7 @@ export default function CustomerRequestFlow({
                   type="button"
                   key={option.value}
                   aria-pressed={form.budgetBand === option.value}
-                  onClick={() => updateForm({ budgetBand: option.value })}
+                  onClick={() => updateForm({ budgetBand: form.budgetBand === option.value ? null : option.value })}
                   className={`rounded-[20px] border p-4 text-left transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 ${
                     form.budgetBand === option.value
                       ? "border-slate-900 bg-slate-950 text-white"
@@ -1547,16 +1627,10 @@ export default function CustomerRequestFlow({
   }
 
   function renderReviewStep() {
-    const source = publishedMode ? undefined : activeRequest?.currentVersion;
-    const isSaved = Boolean(source);
-
-    const pickup = source?.pickup ?? form.pickup;
-    const destination = source?.destination ?? form.destination;
-    const schedule = source?.schedule ?? {
-      moveDate: form.moveDate || null,
-      preferredTime: form.preferredTime,
-      dateFlexibility: form.dateFlexibility,
-    };
+    const isSaved = !publishedMode && !!activeRequest?.currentVersion && !unsaved;
+    // Preview the current inputs, even after a jump that bypassed server saving.
+    const { pickup, destination } = form;
+    const schedule = form;
 
     return (
       <div className="space-y-4">
@@ -1635,7 +1709,7 @@ export default function CustomerRequestFlow({
 
         <SummarySection
           title="תאריך ותקציב"
-          value={schedule?.moveDate ? dateFormatter.format(new Date(schedule.moveDate)) : "התאריך לא הוגדר"}
+          value={schedule.moveDate && Number.isFinite(Date.parse(schedule.moveDate)) ? dateFormatter.format(new Date(schedule.moveDate)) : "התאריך לא הוגדר"}
           detail={[
             schedule?.preferredTime ? `שעה מועדפת: ${preferredTimeLabel(schedule.preferredTime)}` : null,
             schedule?.dateFlexibility ? `גמישות: ${dateFlexibilityLabel(schedule.dateFlexibility)}` : null,
@@ -1699,7 +1773,7 @@ export default function CustomerRequestFlow({
         {user && <button type="button" className="button button-secondary mt-3" onClick={async () => {
           setBusyAction("שומרים");
           try { await saveCurrentStep(); } catch (error) { setBanner(normalizeApiError(error)); } finally { setBusyAction(null); }
-        }}>שמירת טיוטה לקראת פרסום</button>}
+        }}><Icon name="save" width="19" height="19" />שמירת טיוטה לקראת פרסום</button>}
       </>}
     </section>;
   }
@@ -1711,7 +1785,7 @@ export default function CustomerRequestFlow({
           <h3 className="text-xl font-bold text-slate-900">{user ? "החשבון שלכם" : "כניסה או יצירת חשבון"}</h3>
           {user ? <>
             <p className="text-base leading-7">מחוברים כ-{user.firstName}. {user.phoneVerified ? "מספר הטלפון מאומת." : "לפני פרסום הבקשה צריך לאמת את מספר הטלפון."}</p>
-            <button type="button" disabled={Boolean(busyAction)} onClick={handleLogoutClick} className="button button-secondary">התנתקות</button>
+            <button type="button" disabled={Boolean(busyAction)} onClick={handleLogoutClick} className="button button-secondary"><Icon name="logout" width="19" height="19" />התנתקות</button>
             {!user.hasCurrentPolicyAcceptance && <PolicyConsentFields value={policyChoice} onChange={setPolicyChoice} disabled={Boolean(busyAction)} />}
           </> : <AccountSignIn disabled={Boolean(busyAction)} onSignedIn={handleSignedIn} onBusyChange={(busy) => setBusyAction(busy ? "מתחברים" : null)} />}
         </section>
@@ -1887,9 +1961,19 @@ export default function CustomerRequestFlow({
           >
             <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-semibold text-sky-800">
-                  {progressLabel}
-                </p>
+                <div className="wizard-line">
+                  <p className="text-sm font-semibold text-sky-800">{progressLabel}</p>
+                  {!publishedMode && !publishState && !isBootstrapping && (
+                    <button type="button" className="draft-shortcut" disabled={workflowBusy || Boolean(user && !form.requestType)}
+                      onClick={saveForLater}>
+                      <Icon name={rememberDraft && !draftSaveFailed ? "check" : "save"} />
+                      {user ? "שמירת טיוטה" : !form.requestType ? "פתיחת קובץ טיוטה" : rememberDraft && !draftSaveFailed ? "נשמר בכרטיסייה" : "שמירה והמשך מאוחר יותר"}
+                    </button>
+                  )}
+                </div>
+                {user && savedMessage && !unsaved && !publishState && <p role="status" className="saved-notice">
+                  <Icon name="check" />הטיוטה נשמרה בחשבון. <Link href="/account/requests">לבקשות שלי</Link>
+                </p>}
                 <h2 ref={stepHeading} tabIndex={-1} className="wizard-heading text-xl font-bold text-slate-950">{currentStep?.title ?? "בואו נתחיל"}</h2>
                 <p className="text-sm leading-6 text-slate-500">{currentStep?.description}</p>
               </div>
@@ -1898,15 +1982,15 @@ export default function CustomerRequestFlow({
             <div className="mt-4">
               <div role="progressbar" aria-label="התקדמות בשלבי הבקשה" aria-valuemin={1} aria-valuemax={formStepCount} aria-valuenow={progressStep} aria-valuetext={progressLabel} className="step-progress">
                 {steps.slice(0, formStepCount).map((step, index) =>
-                  <span key={step.key} data-reached={index < progressStep} />)}
+                  <span key={step.key} data-reached={index < progressStep} data-missing={index < stepIndex && incomplete(step.key)} />)}
               </div>
             </div>
 
-            <details ref={stepNavigation} className="wizard-navigation mt-4">
+            {!publishState && <details ref={stepNavigation} className="wizard-navigation mt-4">
               <summary>מעבר לשלב אחר</summary>
               <nav aria-label="שלבי הבקשה" className="wizard-step-tabs grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {steps.filter((step) => step.key !== "publish").map((step, index) => (
-                  <button key={step.key} type="button" disabled={workflowBusy}
+                  <button key={step.key} type="button" disabled={workflowBusy || (!form.requestType && index !== 0)}
                     aria-current={index === stepIndex ? "step" : undefined}
                     onClick={() => {
                       setStepIndex(index);
@@ -1914,11 +1998,14 @@ export default function CustomerRequestFlow({
                       stepHeading.current?.focus();
                     }}
                     className={`min-h-12 rounded-lg border px-4 py-3 text-start text-sm font-semibold ${index === stepIndex ? "border-sky-800 bg-sky-800 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
-                    {step.title}
+                    <span>{step.title}</span>
+                    {index < stepIndex && index < 4 && <span className="step-state" aria-hidden="true">
+                      {incomplete(step.key) ? <><Icon name="clock" />להשלמה</> : <Icon name="check" />}
+                    </span>}
                   </button>
                 ))}
               </nav>
-            </details>
+            </details>}
 
             <div className="mt-6 space-y-5">
               {isBootstrapping ? <LoadingState /> : renderBanner()}
@@ -1934,8 +2021,14 @@ export default function CustomerRequestFlow({
               <fieldset disabled={workflowBusy || editLocked} className="min-w-0">{renderStepBody()}</fieldset>
             </div>
 
+            {canSkip && !publishState && <button type="button" className="skip-step" disabled={workflowBusy || editLocked} onClick={() => {
+              setStepIndex(stepIndex + 1);
+              setBanner(null);
+              setValidationMode(null);
+              setStatusText("אפשר לחזור לשלב הזה דרך רשימת השלבים או במסך הבדיקה.");
+            }}><Icon name="skip" />דילוג בינתיים</button>}
             <div className="wizard-actions">
-              <button
+              {!publishState && <button
                 type="button"
                 onClick={handleBack}
                 disabled={stepIndex === 0 || workflowBusy}
@@ -1945,8 +2038,8 @@ export default function CustomerRequestFlow({
                     : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                חזרה
-              </button>
+                <Icon name="arrow" className="back-icon" width="19" height="19" />חזרה
+              </button>}
               <div className="flex flex-col gap-2 sm:items-end">
                 <button
                   type="button"
@@ -1966,7 +2059,8 @@ export default function CustomerRequestFlow({
                       : stepIndex === publishStepIndex
                         ? "בקשה חדשה"
                         : "המשך")}
-                  {!workflowBusy && stepIndex < accountStepIndex && !publishedMode && <Icon name="arrow" width="20" height="20" />}
+                  {!workflowBusy && <Icon name={stepIndex === publishStepIndex ? "plus" : stepIndex === accountStepIndex ? "send" :
+                    publishedMode && currentStep.key === "review" ? "save" : "arrow"} width="20" height="20" />}
                 </button>
                 <span className="max-w-sm text-sm text-slate-500 sm:text-right" aria-live="polite">{publishedMode ? publishedEdit.busy ? "אל תסגרו את העמוד עד לקבלת אישור." : "השינויים נשארים בעמוד עד לשמירה הסופית." : statusText}</span>
               </div>
@@ -1980,19 +2074,26 @@ export default function CustomerRequestFlow({
 
             {!publishedMode && !user && !isBootstrapping && !publishState && (
               <div className="draft-preference mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <h3 ref={draftPanel} tabIndex={-1} className="draft-title"><Icon name="save" />שמירה והמשך מאוחר יותר</h3>
                 <label className="flex min-h-12 cursor-pointer items-start gap-3">
                   <input type="checkbox" checked={rememberDraft} className="mt-1 h-5 w-5 shrink-0 accent-sky-800"
                     onChange={(event) => {
                       const enabled = event.target.checked;
+                      if (enabled && form.requestType && readLocalDraft(Date.now(), form.requestType) &&
+                          !window.confirm("הפעולה תחליף את הטיוטה הקודמת מסוג זה בכרטיסייה. להמשיך?")) return;
                       setRememberDraft(enabled);
                       setDraftSaveFailed(enabled && !saveLocalDraft(form, stepIndex));
-                      if (!enabled) clearLocalDraft();
+                      if (!enabled) clearLocalDraft(form.requestType);
                     }} />
                   <span><strong>לשמור טיוטה בכרטיסייה הזאת</strong><span className="mt-1 block text-sm leading-6 text-slate-600">כתובות והערות יישמרו עד 24 שעות מהעדכון האחרון, ללא תמונות או קודי אימות. לא מומלץ במחשב משותף.</span></span>
                 </label>
                 <p role="status" className={`mt-2 text-sm leading-6 ${draftSaveFailed ? "text-red-800" : "text-slate-600"}`}>
                   {draftSaveFailed ? "הדפדפן לא מאפשר לשמור. אל תסגרו את העמוד לפני שמירה בחשבון." : rememberDraft ? "שמירת טיוטה מופעלת. ביטול הסימון מוחק את העותק מהדפדפן." : "הפרטים נשארים בעמוד בלבד ועלולים להימחק ברענון או בסגירה."}
                 </p>
+                <DraftFileActions name="move" description="קובץ הטיוטה מכיל כתובות והערות. שמרו אותו במכשיר פרטי ופתחו אותו כאן כשתחזרו. מחקו אותו כשאין בו צורך."
+                  canDownload={!!form.requestType} disabled={workflowBusy}
+                  serialize={() => exportMoveDraft(form, stepIndex)} restore={restoreFile} />
+                <button type="button" className="inline-link" onClick={() => stepHeading.current?.focus()}><Icon name="arrow" className="back-icon" />חזרה לטופס</button>
               </div>
             )}
           </div>
@@ -2073,7 +2174,7 @@ export default function CustomerRequestFlow({
                 />
                 <StatRow
                   label="מצב שמירה"
-                  value={publishedMode ? publishedEdit.dirty ? "שינויים בעמוד בלבד" : "ללא שינויים מקומיים" : activeRequest ? "טיוטה נשמרה" : user ? "מוכנים לשמירה" : rememberDraft && !draftSaveFailed ? "בכרטיסייה זו" : "בעמוד זה בלבד"}
+                  value={publishedMode ? publishedEdit.dirty ? "שינויים בעמוד בלבד" : "ללא שינויים מקומיים" : user && unsaved ? "שינויים בעמוד בלבד" : activeRequest ? "טיוטה נשמרה" : user ? "מוכנים לשמירה" : rememberDraft && !draftSaveFailed ? "בכרטיסייה זו" : "בעמוד זה בלבד"}
                 />
               </dl>
             </div>

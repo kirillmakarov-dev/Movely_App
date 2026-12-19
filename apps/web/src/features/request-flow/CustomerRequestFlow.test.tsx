@@ -340,6 +340,41 @@ test("WIZARD-002 Customer can select Small Move.", async () => {
   expect(screen.getByText(/נבחרה הובלה קטנה/i)).toBeInTheDocument();
 });
 
+test("Skip preserves partial entries and review links return to missing fields without publishing", async () => {
+  const user = userEvent.setup();
+  await renderApp();
+  await user.click(screen.getByRole("button", { name: /הובלת דירה הובלה מלאה/ }));
+  await user.click(screen.getByRole("button", { name: /^המשך$/ }));
+  fireEvent.change(screen.getByLabelText("איסוף עיר"), { target: { value: "Haifa" } });
+  for (let index = 0; index < 3; index++) await user.click(screen.getByRole("button", { name: "דילוג בינתיים" }));
+  expect(screen.getByRole("heading", { name: "בדיקה" })).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: /הוסיפו את כתובת האיסוף/ }));
+  expect(screen.getByLabelText("איסוף כתובת מדויקת")).toHaveFocus();
+  expect(screen.getByLabelText("איסוף עיר")).toHaveValue("Haifa");
+  expect(apiMocks.publishMoveRequest).not.toHaveBeenCalled();
+  expect(apiMocks.createMoveRequest).not.toHaveBeenCalled();
+});
+
+test("Manual save retries a failed first update against the same ID and stays on the step", async () => {
+  const user = userEvent.setup();
+  await renderApp({ user: makeUser() });
+  await user.click(screen.getByRole("button", { name: /הובלת דירה הובלה מלאה/ }));
+  await openStep(user, /^איסוף ויעד$/);
+  fireEvent.change(screen.getByLabelText("איסוף עיר"), { target: { value: "Haifa" } });
+  apiMocks.updateMoveRequest.mockRejectedValueOnce(new Error("offline"));
+  await user.click(screen.getByRole("button", { name: "שמירת טיוטה" }));
+  expect(screen.getByLabelText("איסוף עיר")).toHaveValue("Haifa");
+  await user.click(screen.getByRole("button", { name: "שמירת טיוטה" }));
+  expect(await screen.findByRole("link", { name: "לבקשות שלי" })).toHaveAttribute("href", "/account/requests");
+  expect(apiMocks.createMoveRequest).toHaveBeenCalledOnce();
+  expect(apiMocks.updateMoveRequest).toHaveBeenCalledTimes(2);
+  expect(apiMocks.publishMoveRequest).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("איסוף עיר")).toHaveValue("Haifa");
+  fireEvent.change(screen.getByLabelText("איסוף עיר"), { target: { value: "New city" } });
+  await openStep(user, /^בדיקה$/);
+  expect(screen.getAllByText("New city").length).toBeGreaterThan(0);
+});
+
 test("WIZARD-003 Continue saves current Draft step.", async () => {
   const user = userEvent.setup();
   await renderApp({ user: makeUser(), drafts: [] });
@@ -354,11 +389,6 @@ test("WIZARD-003 Continue saves current Draft step.", async () => {
 
 test("WIZARD-004 Failed save keeps current form values.", async () => {
   const user = userEvent.setup();
-  apiMocks.updateMoveRequest.mockResolvedValueOnce(
-    makeRequestResponse({
-      currentVersion: makeApartmentVersion(),
-    }),
-  );
   apiMocks.updateMoveRequest.mockResolvedValueOnce(
     makeRequestResponse({
       currentVersion: makeApartmentVersion(),
@@ -390,7 +420,7 @@ test("WIZARD-005 Back navigation retains saved values.", async () => {
 
   await user.click(screen.getByRole("button", { name: /הובלת דירה הובלה מלאה של בית או דירה/i }));
   await user.click(screen.getByRole("button", { name: /^המשך$/i }));
-  await waitFor(() => expect(apiMocks.updateMoveRequest).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(apiMocks.updateMoveRequest).toHaveBeenCalledTimes(1));
   const pickupCity = screen.getByRole("combobox", { name: /^איסוף עיר/i });
   await user.clear(pickupCity);
   await user.type(pickupCity, "Tel Aviv");
@@ -405,7 +435,7 @@ test("WIZARD-006 Apartment flow shows apartment-specific fields.", async () => {
 
   await user.click(screen.getByRole("button", { name: /הובלת דירה הובלה מלאה של בית או דירה/i }));
   await user.click(screen.getByRole("button", { name: /^המשך$/i }));
-  await waitFor(() => expect(apiMocks.updateMoveRequest).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(apiMocks.updateMoveRequest).toHaveBeenCalledTimes(1));
   await openStep(user, /תכולת הדירה/i);
   expect(screen.getByText(/גודל הדירה/i)).toBeInTheDocument();
   expect(screen.getByText(/^ארגזים$/i)).toBeInTheDocument();

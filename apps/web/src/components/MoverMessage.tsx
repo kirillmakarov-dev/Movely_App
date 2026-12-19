@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Icon from "./Icon";
 import { buildMoverMessage, hasMessageDetails } from "../../move-message/message";
 import type { FormState } from "../features/request-flow/request-flow-types";
 import type { Locale } from "../lib/locale";
@@ -54,7 +55,7 @@ function CopyPreview({ text, language, locale }: { text: string; language: Local
     <textarea ref={field} aria-label={t.preview} readOnly rows={Math.min(12, Math.max(4, text.split("\n").length))}
       value={text} lang={language} dir={language === "he" ? "rtl" : "ltr"} />
     <p className="text-sm leading-6 text-slate-600">{t.note}</p>
-    <div className="message-actions"><button type="button" className="button button-secondary" onClick={copy}>{t.copy}</button>
+    <div className="message-actions"><button type="button" className="button button-secondary" onClick={copy}><Icon name="copy" width="19" height="19" />{t.copy}</button>
       <span role="status">{status && t[status]}</span></div>
   </>;
 }

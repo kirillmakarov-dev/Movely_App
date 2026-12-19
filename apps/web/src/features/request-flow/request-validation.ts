@@ -16,6 +16,10 @@ export function validateRequest(form: FormState, complete: boolean, today = isra
     const title = prefix === "pickup" ? "האיסוף" : "היעד";
     if (complete && !location.city?.trim()) add(`${prefix}.city`, "route", `הוסיפו את עיר ${title}.`);
     if (complete && !location.exactAddress?.trim()) add(`${prefix}.exactAddress`, "route", `הוסיפו את כתובת ${title}, כולל רחוב ומספר בית.`);
+    if ((location.city?.trim().length ?? 0) > 120) add(`${prefix}.city`, "route", "שם היישוב ארוך מדי. הזינו עד 120 תווים.");
+    if ((location.exactAddress?.trim().length ?? 0) > 300) add(`${prefix}.exactAddress`, "route", "קצרו את הכתובת ל־300 תווים.");
+    if ((location.stairsInfo?.trim().length ?? 0) > 500) add(`${prefix}.stairsInfo`, "route", "קצרו את הערות הגישה ל־500 תווים.");
+    if ((location.truckAccessInfo?.trim().length ?? 0) > 500) add(`${prefix}.truckAccessInfo`, "route", "קצרו את הוראות החניה ל־500 תווים.");
     if (location.floor !== null && !int32(location.floor, -5, 200)) add(`${prefix}.floor`, "route", `קומת ${title}: הזינו מספר שלם בין ‎-5 ל־200.`);
     if (location.parkingDistanceMeters !== null && !int32(location.parkingDistanceMeters, 0)) add(`${prefix}.parkingDistanceMeters`, "route", `מרחק החניה ב${title}: הזינו מספר שלם שאינו שלילי.`);
   }
@@ -30,6 +34,8 @@ export function validateRequest(form: FormState, complete: boolean, today = isra
   for (const collection of collections) {
     form[collection].forEach((item, index) => {
       if (!int32(item.quantity, 1)) add(`${collection}.${item.id}.quantity`, contents, `כמות בפריט ${index + 1}: הזינו מספר שלם גדול מאפס.`);
+      if (item.name.trim().length > 160) add(`${collection}.${item.id}.name`, contents, "קצרו את שם הפריט ל־160 תווים.");
+      if (item.description.trim().length > 500) add(`${collection}.${item.id}.description`, contents, "קצרו את תיאור הפריט ל־500 תווים.");
       if ("lengthCm" in item) {
         for (const [key, label] of [["lengthCm", "אורך"], ["widthCm", "רוחב"], ["heightCm", "גובה"], ["approximateWeightKg", "משקל"]] as const) {
           const value = item[key].trim();
