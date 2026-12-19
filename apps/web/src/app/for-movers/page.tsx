@@ -22,7 +22,7 @@ export default function ForMoversPage() {
           <div className="site-container grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="eyebrow text-sky-800">נבנה לעסקים בתחום ההובלה</p>
-              <h1 className="page-title">פחות זמן על עבודות לא מתאימות.</h1>
+              <h1 className="page-title">בחרו הובלות שמתאימות לכם</h1>
               <p className="page-lead text-slate-600!">עיינו בבקשות הובלה מפורטות והתמקדו בעבודות שמתאימות לצוות, לאזור השירות וללוח הזמנים שלכם.</p>
               <div className="mt-8">
                 <Link href="/mover/profile" className="button button-primary button-large">יצירת פרופיל עסקי</Link>

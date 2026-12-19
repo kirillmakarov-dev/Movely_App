@@ -1,16 +1,18 @@
 # Movely editorial images
 
-The two scenes were generated with the built-in ImageGen tool on 29 November 2026. Both use soft daylight, kraft cartons, muted navy and a residential setting in Israel. The website identifies each scene as AI-generated in Hebrew, English and Russian.
+The homepage uses an original vector drawing of the Movely van with a dashed route, a lifted pin and a city backdrop. Reduced motion keeps it still. The editorial photographs below were generated on 29 November 2026. The active movers page labels its scene as AI-generated in all three languages.
 
 | Asset | Used on | Output |
 | --- | --- | --- |
-| `apps/web/public/images/moving-day.webp` | Homepage, all locales | 1280 × 853 WebP, 108,920 bytes |
+| `apps/web/public/images/movely-van.svg` | Homepage and share cards | Responsive SVG |
+| `apps/web/public/og-{he,en,ru}.png` | Localized link previews | 1200 × 630 PNG |
+| `apps/web/public/images/moving-day.webp` | Previous homepage | 1280 × 853 WebP |
 | `apps/web/public/images/mover-at-work.webp` | For movers, all locales | 1280 × 853 WebP, 127,876 bytes |
-| `apps/web/public/og.png` | Open Graph and social sharing | 1200 × 630 PNG with the Movely wordmark and the homepage image |
+| `apps/web/public/og.png` | Previous share URL retained for older links | 1200 × 630 PNG |
 
-The original 1536 × 1024 home scene is retained in `apps/web/public/images/moving-day.png`. The homepage serves the smaller WebP above.
+To regenerate the cards with a local Chrome installation and a running web app, run `node scripts/render-social.mjs http://127.0.0.1:3000` from `apps/web`. Check the three PNGs for line breaks and alignment. The cards use the actual headings, local fonts and original vector artwork.
 
-The homepage keeps the cartons in its central crop. The movers page retains the full landscape composition to show the worker, trolley and van. Page images and the social card have localized alternative text. The browser icon uses the same box mark as the site header.
+The homepage illustration is decorative. The movers photograph and link previews have localized alternative text. The original 1536 × 1024 home scene remains in `apps/web/public/images/moving-day.png`.
 
 ## Generation prompts
 

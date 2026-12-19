@@ -55,6 +55,14 @@ jobs:
         run: |
           docker compose -f infra/compose.yaml up -d --no-build
           bash infra/smoke.sh
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: apps/web/.nvmrc
+      - name: Verify desktop and mobile layouts in Chrome
+        working-directory: apps/web
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:browser -- https://localhost
       - name: Show startup diagnostics
         if: failure()
         run: docker compose -f infra/compose.yaml logs --tail 65 api migrate edge web

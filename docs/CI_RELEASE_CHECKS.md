@@ -17,6 +17,12 @@
 - `MOVELY_REQUIRE_POSTGRES_TESTS=true` makes a missing connection fail initialization instead of silently skipping the database suite.
 - The last step publishes the API into the runner temporary directory. Passing CI is not deployment proof.
 
+## HTTPS and Chrome job
+
+The Linux runner builds the two images, applies migrations to its own PostgreSQL volume, and starts Caddy on localhost. It checks the public routes, static assets, metadata, disabled providers and one synthetic referral. The Chrome check opens 25 routes per language at two screen widths, plus three extra widths on five routes. It checks layout, text direction, local images, unexpected external requests, and a guest request including address privacy. It uses the locally issued certificate only for the disposable localhost stack. The workflow removes its temporary volumes at the end.
+
+To repeat the browser check with Chrome installed, run `npm run test:browser -- http://127.0.0.1:3000` from `apps/web` against a local production build. Use `https://localhost` for the isolated Compose stack. Set `MOVELY_SCREENSHOTS` to an output directory outside the source tree to save previews. These checks cover signed-out pages. They do not approve real provider credentials or guarantee device-specific behaviour.
+
 ## Local checks
 
 Use Node 24.15+ (recommended version in .nvmrc) and npm 11.21.1 for web commands in apps/web: `npm ci`, `npm audit --audit-level=high`, `npm run lint`, `npm test`, `npm run build`, `npm run build:sites`.
@@ -30,6 +36,6 @@ Actions are pinned to verified commit SHAs, checkout does not persist credential
 Initial local limitation on 2026-10-29: Docker Desktop failed during Inference Manager initialization. No factory reset or data deletion was attempted. PostgreSQL execution is therefore to be verified through the isolated GitHub service container.
 
 
-## Verified run
+## Historical run from the initial two-job workflow
 
 [Run 40886340053](https://github.com/kirillmakarov-dev/Movely_App/actions/runs/40886340053) completed successfully for source commit `6d72328c0ca4e45a0eb31474cbd5d7d9f6841b1a`: both jobs passed; 79 API tests and 16 PostgreSQL tests passed with zero skips, along with web audit/tests and both builds. The initial CI run exposed the relational insert cycle in draft creation; the successful run includes the transactional fix and its rollback regression test.

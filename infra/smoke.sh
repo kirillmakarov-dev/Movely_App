@@ -13,6 +13,7 @@ for lang in he ru en; do
   prefix="/$lang"
   direction=ltr
   if [[ "$lang" = he ]]; then prefix=""; direction=rtl; fi
+  get "/og-$lang.png" > /dev/null
   for page in "" /for-movers /auth /request/new/small-move /request/new/apartment /help; do
     get "${prefix}${page}" > /tmp/movely-page.html
     grep -q "lang=\"$lang\"" /tmp/movely-page.html
@@ -21,9 +22,10 @@ for lang in he ru en; do
   done
 done
 get /images/movely-van.svg > /dev/null
-get /og.png > /dev/null
 get /sitemap.xml > /tmp/movely-sitemap.xml
 grep -q 'https://localhost/ru/for-movers' /tmp/movely-sitemap.xml
+test "$(grep -c '<loc>' /tmp/movely-sitemap.xml)" = 12
+if grep -Eq '/(terms|privacy|account|admin|auth)<' /tmp/movely-sitemap.xml; then exit 1; fi
 get /robots.txt > /dev/null
 # Confirm that the standalone server can persist referral counts in its own volume.
 status=$(curl -4ksS -o /dev/null -w '%{http_code}' -H "Origin: $base" -H 'Content-Type: application/json' \

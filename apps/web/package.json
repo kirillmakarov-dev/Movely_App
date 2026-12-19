@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:browser": "node scripts/check-browser.mjs",
     "test:watch": "vitest",
     "preview:local": "wrangler d1 migrations apply DB --local --config dist/server/wrangler.json --persist-to .movely-data/worker && wrangler dev --local --config dist/server/wrangler.json --persist-to .movely-data/worker --ip 127.0.0.1 --port 3179 --inspector-port 0",
     "referrals:local": "wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .movely-data/worker --command \"SELECT day,campaign,event,referrer,discovery,entry,total FROM referral_totals ORDER BY day DESC,campaign,event\""
@@ -37,6 +38,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
+    "playwright-core": "1.62.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vinext": "1.4.0",

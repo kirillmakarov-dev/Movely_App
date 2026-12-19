@@ -238,7 +238,7 @@ button:disabled { cursor: not-allowed; }
   .desktop-actions { gap: .5rem; }
   .mobile-actions, .mobile-navigation { display: none; }
 }
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .header-layout { gap: .35rem; }
   .header-controls { gap: .35rem; }
   .language-trigger { padding-inline: .5rem; gap: .32rem; }
@@ -309,7 +309,11 @@ button:disabled { cursor: not-allowed; }
 .survey-fields select { font: inherit; font-weight: 400; min-width: 0; width: 100%; padding: .5rem; min-height: 2.75rem; border: 1px solid #7783ab; border-radius: .5rem; background: white; color: var(--ink); }
 .survey-caption { font-weight: 400; }.survey-caption a { text-decoration: underline; }
 .first-visit :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-@media (max-width: 34rem) { .first-visit-inner { column-gap: .4rem; } .first-visit-inner > span:first-child { flex: 1 1 9rem; } }
+@media (max-width: 34rem) {
+  .first-visit-inner { column-gap: .6rem; padding-block: .8rem; }
+  .first-visit-inner > span:first-child { flex: 1 0 100%; }
+  .first-visit-inner > .survey-action { padding-inline: 1.25rem; }
+}
 
 .small-item-measures > summary { min-height: 46px; padding-block: .65rem; font-weight: 600; cursor: pointer; }
 

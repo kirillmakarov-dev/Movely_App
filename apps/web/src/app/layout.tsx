@@ -9,9 +9,9 @@ import type { Locale } from "@/lib/locale";
 import { languageHref } from "@/lib/locale-routing";
 
 const metadataCopy = {
-  he: { title: "Movely - הובלות בראש שקט", description: "הכינו בקשת הובלה בישראל לדירה שלמה או לפריטים בודדים.", image: "הלוגו של Movely לצד ארגזים ארוזים בסלון" },
-  en: { title: "Movely - Moving made clearer", description: "Plan a home move or a furniture delivery in Israel. Prepare your route, inventory and moving date.", image: "Movely logo beside packed moving boxes in a living room" },
-  ru: { title: "Movely - Переезд без лишних хлопот", description: "Подготовьте заявку на квартирный переезд или перевозку отдельных вещей в Израиле. Укажите маршрут, список вещей и дату.", image: "Логотип Movely и коробки, собранные для переезда, в гостиной" },
+  he: { title: "Movely - הובלות בראש שקט", description: "הכינו בקשת הובלה בישראל לדירה שלמה או לפריטים בודדים.", image: "מה תרצו להעביר? משאית הובלה של Movely עם ארגזים ועציץ" },
+  en: { title: "Movely - Moving made clearer", description: "Plan a home move or a furniture delivery in Israel. Prepare your route, inventory and moving date.", image: "What are you moving? A Movely truck carrying boxes and a plant" },
+  ru: { title: "Movely - Переезд без лишних хлопот", description: "Подготовьте заявку на квартирный переезд или перевозку отдельных вещей в Израиле. Укажите маршрут, список вещей и дату.", image: "Что нужно перевезти? Грузовик Movely с коробками и растением" },
 };
 function requestLocale(value: string | null): Locale { return value === "en" || value === "ru" ? value : "he"; }
 
@@ -47,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: copy.description,
       images: [
         {
-          url: "/og.png",
+          url: `/og-${locale}.png`,
           width: 1200,
           height: 630,
           alt: copy.image,
@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: copy.title,
       description: copy.description,
-      images: [{ url: "/og.png", alt: copy.image }],
+      images: [{ url: `/og-${locale}.png`, alt: copy.image }],
     },
   };
 }
