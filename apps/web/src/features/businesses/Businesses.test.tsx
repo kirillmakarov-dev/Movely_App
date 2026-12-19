@@ -159,7 +159,16 @@ test("a partial business file restores only editable fields and requires fresh a
     registeredAddress: "", representativeName: "", codes: ["5000"],
     authorizedRepresentative: true, status: "Verified", acknowledgeReverification: true,
   }) });
-  fireEvent.change(screen.getByLabelText("קובץ טיוטה"), { target: { files: [file] } });
+  const picker = screen.getByLabelText("קובץ טיוטה");
+  let confirmSession!: (value: typeof customer) => void;
+  api.user.mockReturnValueOnce(new Promise(done => { confirmSession = done; }));
+  fireEvent.blur(window);
+  fireEvent.focus(window);
+  expect(screen.queryByLabelText(/^שם העסק/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText("קובץ טיוטה")).toBe(picker);
+  fireEvent.change(picker, { target: { files: [file] } });
+  expect(screen.queryByDisplayValue("Partial")).not.toBeInTheDocument();
+  await act(async () => confirmSession(customer));
   expect(await screen.findByDisplayValue("Partial")).toBeVisible();
   expect(screen.getByLabelText(/^מספר עוסק/)).toHaveValue("001");
   expect(screen.getByRole("checkbox", { name: /אני מורשה/ })).not.toBeChecked();

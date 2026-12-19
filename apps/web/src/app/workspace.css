@@ -139,9 +139,19 @@ html:dir(rtl) svg[data-icon=skip], html:dir(rtl) svg[data-icon=send] { transform
 .file-actions { margin-block: .95rem; }
 .file-actions .button { padding-inline: .85rem; font-size: .95rem; background: white; }
 .file-actions .button:hover { background: var(--brand-light); }
-.resume-moves { margin-top: 1.25rem; border-radius: 15px; background: #e2f7f0; padding: .45rem 1rem; font-size: .94rem; }
-.resume-moves > span { font-weight: 600; }
-.resume-moves > a { display: flex; align-items: center; }
+.resume-moves { margin-top: 1.25rem; border-radius: 15px; background: #e2f7f0; padding: .75rem; font-size: .94rem; }
+.resume-moves > span { font-weight: 700; flex-basis: 100%; padding-inline: .2rem; }
+.resume-moves > a {
+  flex: 1 1 10rem; display: flex; align-items: center; gap: .55rem; padding: .4rem .8rem;
+  border-radius: .65rem; background: white; border: 1px solid #9bcfbf; color: #105444;
+}
+.resume-moves > a:hover { border-color: currentColor; }
+.resume-moves svg { flex-shrink: 0; }
+.business-draft-actions { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.business-draft-actions > details { flex: 1 1 12rem; }
+.business-draft-actions summary { min-height: 44px; padding-block: .55rem; cursor: pointer; color: var(--brand-dark); font-weight: 700; }
+.business-draft-actions > button { display: inline-flex; align-items: center; gap: .5rem; }
+.draft-files [data-error="true"] { color: #9f2733; scroll-margin: 8rem; }
 .item-label > svg { color: var(--brand); }
 #wizard [aria-pressed=true] .item-label > svg { color: inherit; }
 #wizard button:has(> svg[data-icon=trash]) { min-height: 44px; align-self: flex-start; }

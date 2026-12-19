@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mockCustomer } from "./check-profile.mjs";
 
 const widths = { he: 390, en: 1366, ru: 320 };
 
@@ -102,8 +103,20 @@ export async function checkDrafts(browser, base) {
       assert.equal(await field("customerComment").inputValue(), "Protect the glass");
       await choose(6);
       assert.equal(await page.locator(".skip-step").count(), 0);
+      // A guest may return on a different language page after signing in.
+      await mockCustomer(page, errors);
+      const otherLocale = { ru: "he", en: "ru", he: "en" }[lang];
+      const prefix = otherLocale === "he" ? "" : "/" + otherLocale;
+      await page.goto(base.origin + prefix + "/request/new");
+      await page.locator("#request-list").waitFor();
+      assert.equal(await saveHere.count(), 0);
+      await input.setInputFiles(filePath);
+      await step(5);
+      await choose(2);
+      assert.equal(await field("pickup.exactAddress").inputValue(), "Example road 4");
+      assert.equal(await page.locator("html").getAttribute("lang"), otherLocale);
       assert.deepEqual(errors, []);
-      console.log(lang, "draft, skip, review, reload, isolation and file round trip passed");
+      console.log(lang, "draft, skip, review, reload, isolation and file round trip passed, also as customer in", otherLocale);
     } finally { await context.close(); }
   }
 }

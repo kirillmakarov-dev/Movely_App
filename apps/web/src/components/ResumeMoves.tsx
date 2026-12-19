@@ -17,7 +17,7 @@ export default function ResumeMoves() {
   if (!saved.length) return null;
   return <div className="resume-moves">
     <span><Icon name="resume" />המשך טיוטה בכרטיסייה זו</span>
-    {saved.includes("ApartmentMove") && <Link href="/request/new/apartment">דירה או בית</Link>}
-    {saved.includes("SmallMove") && <Link href="/request/new/small-move">הובלה קטנה</Link>}
+    {saved.includes("ApartmentMove") && <Link href="/request/new/apartment"><Icon name="house" />דירה או בית</Link>}
+    {saved.includes("SmallMove") && <Link href="/request/new/small-move"><Icon name="box" />הובלה קטנה</Link>}
   </div>;
 }

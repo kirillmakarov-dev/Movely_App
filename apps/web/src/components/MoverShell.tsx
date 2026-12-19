@@ -40,7 +40,10 @@ export default function MoverShell({ children }: { children: React.ReactNode }) 
             <p className="text-[10px] font-bold uppercase tracking-widest text-sky-700">עסק מובילים</p>
           </div>
           <p className="hidden text-sm text-slate-500 lg:block">סביבת העבודה העסקית</p>
-          <div className="flex flex-wrap items-center gap-2"><Link href="/account/support" className="button button-ghost">עזרה אישית</Link><Link href="/auth" className="button button-ghost">התחברות</Link></div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/account/support" className="button button-ghost"><Icon name="help" width="18" height="18" />עזרה אישית</Link>
+            <Link href="/auth" className="button button-ghost"><Icon name="user" width="18" height="18" />אזור החשבון</Link>
+          </div>
         </header>
         <main id="main-content" className="px-4 py-8 pb-24 sm:px-6 lg:px-10 lg:pb-10">{children}</main>
       </div>

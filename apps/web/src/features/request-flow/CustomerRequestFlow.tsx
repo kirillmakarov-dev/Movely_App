@@ -470,7 +470,7 @@ export default function CustomerRequestFlow({
 
   async function saveForLater() {
     if (workflowBusy || publishedMode || publishState) return;
-    if (!user) {
+    if (!user || !form.requestType) {
       draftPanel.current?.focus({ preventScroll: true });
       draftPanel.current?.scrollIntoView?.({ block: "center" });
       return;
@@ -493,7 +493,7 @@ export default function CustomerRequestFlow({
 
   function restoreFile(raw: string) {
     const saved = importMoveDraft(raw);
-    if (!saved || user || initialRequestId || publishedMode) return "invalid" as const;
+    if (!saved || activeRequest || initialRequestId !== null || publishedMode || publishState || workflowBusy) return "invalid" as const;
     if ((unsaved || rememberDraft) && !window.confirm("פתיחת הטיוטה תחליף את הפרטים בעמוד. להמשיך?")) return "cancelled" as const;
     setRememberDraft(false);
     setDraftSaveFailed(false);
@@ -504,7 +504,7 @@ export default function CustomerRequestFlow({
     setForm(saved.form);
     setStepIndex(saved.step);
     setBanner({ tone: "success", title: "הטיוטה נפתחה", message: "בדקו את הפרטים והתאריך לפני המשך המילוי." });
-    setStatusText("הקובץ נפתח בעמוד בלבד. כדי לשמור שינויים הורידו עותק חדש.");
+    setStatusText(user ? "הקובץ נפתח בטופס חדש. בדקו את הפרטים ושמרו את הטיוטה בחשבון." : "הקובץ נפתח בעמוד בלבד. כדי לשמור שינויים הורידו עותק חדש.");
     stepHeading.current?.focus();
     return "restored" as const;
   }
@@ -1647,7 +1647,7 @@ export default function CustomerRequestFlow({
         <SummarySection
           title="מסלול"
           value={routeLabel(pickup?.city, destination?.city)}
-          detail={`איסוף ${emptyString(pickup?.exactAddress)} · יעד ${emptyString(destination?.exactAddress)}`}
+          detail={`איסוף ${emptyString(pickup?.exactAddress) || "לא צוין"} · יעד ${emptyString(destination?.exactAddress) || "לא צוין"}`}
         />
         <SummarySection
           title="גישה באיסוף"
@@ -1964,10 +1964,10 @@ export default function CustomerRequestFlow({
                 <div className="wizard-line">
                   <p className="text-sm font-semibold text-sky-800">{progressLabel}</p>
                   {!publishedMode && !publishState && !isBootstrapping && (
-                    <button type="button" className="draft-shortcut" disabled={workflowBusy || Boolean(user && !form.requestType)}
+                    <button type="button" className="draft-shortcut" disabled={workflowBusy}
                       onClick={saveForLater}>
-                      <Icon name={rememberDraft && !draftSaveFailed ? "check" : "save"} />
-                      {user ? "שמירת טיוטה" : !form.requestType ? "פתיחת קובץ טיוטה" : rememberDraft && !draftSaveFailed ? "נשמר בכרטיסייה" : "שמירה והמשך מאוחר יותר"}
+                      <Icon name={!form.requestType ? "open" : rememberDraft && !draftSaveFailed ? "check" : "save"} />
+                      {!form.requestType ? "פתיחת קובץ טיוטה" : user ? "שמירת טיוטה" : rememberDraft && !draftSaveFailed ? "נשמר בכרטיסייה" : "שמירה והמשך מאוחר יותר"}
                     </button>
                   )}
                 </div>
@@ -2072,24 +2072,26 @@ export default function CustomerRequestFlow({
               <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">איך נשמרים הפרטים? (לשונית חדשה)</Link>
             </div>
 
-            {!publishedMode && !user && !isBootstrapping && !publishState && (
+            {!publishedMode && !activeRequest && initialRequestId === null && !isBootstrapping && !publishState && (
               <div className="draft-preference mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <h3 ref={draftPanel} tabIndex={-1} className="draft-title"><Icon name="save" />שמירה והמשך מאוחר יותר</h3>
-                <label className="flex min-h-12 cursor-pointer items-start gap-3">
-                  <input type="checkbox" checked={rememberDraft} className="mt-1 h-5 w-5 shrink-0 accent-sky-800"
-                    onChange={(event) => {
-                      const enabled = event.target.checked;
-                      if (enabled && form.requestType && readLocalDraft(Date.now(), form.requestType) &&
-                          !window.confirm("הפעולה תחליף את הטיוטה הקודמת מסוג זה בכרטיסייה. להמשיך?")) return;
-                      setRememberDraft(enabled);
-                      setDraftSaveFailed(enabled && !saveLocalDraft(form, stepIndex));
-                      if (!enabled) clearLocalDraft(form.requestType);
-                    }} />
-                  <span><strong>לשמור טיוטה בכרטיסייה הזאת</strong><span className="mt-1 block text-sm leading-6 text-slate-600">כתובות והערות יישמרו עד 24 שעות מהעדכון האחרון, ללא תמונות או קודי אימות. לא מומלץ במחשב משותף.</span></span>
-                </label>
-                <p role="status" className={`mt-2 text-sm leading-6 ${draftSaveFailed ? "text-red-800" : "text-slate-600"}`}>
-                  {draftSaveFailed ? "הדפדפן לא מאפשר לשמור. אל תסגרו את העמוד לפני שמירה בחשבון." : rememberDraft ? "שמירת טיוטה מופעלת. ביטול הסימון מוחק את העותק מהדפדפן." : "הפרטים נשארים בעמוד בלבד ועלולים להימחק ברענון או בסגירה."}
-                </p>
+                {user ? <p className="text-sm leading-6">אפשר לפתוח קובץ בטופס חדש. הפרטים יישמרו בחשבון רק כשתבחרו לשמור טיוטה או להמשיך לשלב הבא.</p> : <>
+                  <label className="flex min-h-12 cursor-pointer items-start gap-3">
+                    <input type="checkbox" disabled={!form.requestType} checked={rememberDraft} className="mt-1 h-5 w-5 shrink-0 accent-sky-800"
+                      onChange={(event) => {
+                        const enabled = event.target.checked;
+                        if (enabled && form.requestType && readLocalDraft(Date.now(), form.requestType) &&
+                            !window.confirm("הפעולה תחליף את הטיוטה הקודמת מסוג זה בכרטיסייה. להמשיך?")) return;
+                        setRememberDraft(enabled);
+                        setDraftSaveFailed(enabled && !saveLocalDraft(form, stepIndex));
+                        if (!enabled) clearLocalDraft(form.requestType);
+                      }} />
+                    <span><strong>לשמור טיוטה בכרטיסייה הזאת</strong><span className="mt-1 block text-sm leading-6 text-slate-600">כתובות והערות יישמרו עד 24 שעות מהעדכון האחרון, ללא תמונות או קודי אימות. לא מומלץ במחשב משותף.</span></span>
+                  </label>
+                  <p role="status" className={`mt-2 text-sm leading-6 ${draftSaveFailed ? "text-red-800" : "text-slate-600"}`}>
+                    {!form.requestType ? "לבחירת שמירה בכרטיסייה, בחרו קודם את סוג ההובלה." : draftSaveFailed ? "הדפדפן לא מאפשר לשמור. אל תסגרו את העמוד לפני שמירה בחשבון." : rememberDraft ? "שמירת טיוטה מופעלת. ביטול הסימון מוחק את העותק מהדפדפן." : "הפרטים נשארים בעמוד בלבד ועלולים להימחק ברענון או בסגירה."}
+                  </p>
+                </>}
                 <DraftFileActions name="move" description="קובץ הטיוטה מכיל כתובות והערות. שמרו אותו במכשיר פרטי ופתחו אותו כאן כשתחזרו. מחקו אותו כשאין בו צורך."
                   canDownload={!!form.requestType} disabled={workflowBusy}
                   serialize={() => exportMoveDraft(form, stepIndex)} restore={restoreFile} />

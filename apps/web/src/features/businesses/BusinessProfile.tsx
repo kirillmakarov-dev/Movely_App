@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "@/components/SafeLink";
 import Icon from "@/components/Icon";
-import DraftFileActions from "@/components/DraftFileActions";
+import DraftFileActions, { useDraftPicker } from "@/components/DraftFileActions";
 import type { Locality } from "@/lib/movely-api";
 import { parseProfileFile, profileFile } from "./profile-file";
 import { getAuthCapabilities, getCurrentUser, MovelyApiError, type AuthCapabilities, type CurrentUser } from "@/lib/movely-api";
@@ -41,6 +41,8 @@ function ProfileForm({ initialUser, initialCapabilities, initialProfile }: { ini
   const [catalog, setCatalog] = useState<Locality[]>([]);
   const dirty = profileFile(draft, areas) !== profileFile(fields(profile), profile?.serviceAreas ?? []);
   const heading = useRef<HTMLLegendElement>(null);
+  const picker = useDraftPicker();
+  const clearSelection = picker.setSelected;
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
@@ -51,7 +53,7 @@ function ProfileForm({ initialUser, initialCapabilities, initialProfile }: { ini
   const [busy, setBusy] = useState(false); const [error, setError] = useState<unknown>(null); const [notice, setNotice] = useState("");
   const [blocked, setBlocked] = useState(false); const [latest, setLatest] = useState<Profile | null>(null); const [accessLost, setAccessLost] = useState(false);
   const [accountAttempt, setAccountAttempt] = useState(0); const [accountChecking, setAccountChecking] = useState(false); const [accountError, setAccountError] = useState<unknown>(null);
-  const loseAccess = useCallback(() => { setAccessLost(true); setDraft(fields(null)); setProfile(null); setAreas([]); setLatest(null); setAuthorized(false); setReverify(false); }, []);
+  const loseAccess = useCallback(() => { clearSelection(null); setAccessLost(true); setDraft(fields(null)); setProfile(null); setAreas([]); setLatest(null); setAuthorized(false); setReverify(false); }, [clearSelection]);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => { pending.current?.abort(); }, []);
   async function run(job: (signal: AbortSignal) => Promise<void>) {
@@ -131,12 +133,23 @@ function ProfileForm({ initialUser, initialCapabilities, initialProfile }: { ini
     });
   }
   if (accessLost) return <section role="alert" className="rounded-xl bg-white p-5"><p>החיבור או הרשאות החשבון השתנו. התחברו מחדש וטענו את העמוד כדי להמשיך בחשבון המתאים.</p><Link href="/auth" className="button button-primary mt-4">כניסה לחשבון</Link></section>;
-  if (accountChecking) return <p role="status">בודקים את החשבון לפני הצגת פרטי העסק…</p>;
+  // The native file dialog can trigger a foreground account check. Keep its input mounted
+  // while the private fields are removed. Only the same verified session can consume the selection.
+  const pickerInput = !blocked && capabilities.policyAcceptanceAvailable && profile?.status !== "Suspended" ? picker.input : null;
+  if (accountChecking) return <>{pickerInput}<p role="status">בודקים את החשבון לפני הצגת פרטי העסק…</p></>;
   if (accountError) return <BusinessError error={accountError} retry={() => { setAccountChecking(true); setAccountAttempt((v) => v + 1); }} />;
   if (!capabilities.policyAcceptanceAvailable) return <div className="max-w-3xl space-y-5">{profile ? <BusinessSummary profile={profile} /> : null}{error ? <BusinessError error={error} /> : null}<p role="status">שליחת פרופילים עסקיים עדיין אינה פתוחה. אפשר לבדוק שוב מאוחר יותר.</p><button type="button" className="button button-secondary" disabled={busy} onClick={() => void run(async (signal) => { await checkAccount(signal); })}>בדיקת זמינות מחדש</button></div>;
-  return <div className="max-w-3xl space-y-6">
+  return <>{pickerInput}<div className="max-w-3xl space-y-4">
     {profile ? <BusinessSummary profile={profile} /> : null}
-    <p className="leading-7 text-slate-700">פרטי העסק והנציג משמשים לבדיקה ידנית של צוות האתר ואינם מוצגים בקטלוג הבקשות. אין צורך להעלות תעודות או מסמכים כאן. מספר העסק נבדק בטופס מבחינת המבנה בלבד; שליחת הטופס אינה אישור שהעסק אומת.</p>
+    <div className="business-draft-actions">
+      <details>
+        <summary>איך בודקים את פרטי העסק?</summary>
+        <p className="leading-7 text-slate-700">פרטי העסק והנציג משמשים לבדיקה ידנית של צוות האתר ואינם מוצגים בקטלוג הבקשות. אין צורך להעלות תעודות או מסמכים כאן. מספר העסק נבדק בטופס מבחינת המבנה בלבד; שליחת הטופס אינה אישור שהעסק אומת.</p>
+        <p className="text-sm leading-6 text-slate-700">פרטי העסק משמשים לבדיקה ידנית של הבקשה. אפשר להשתמש בחשבון כלקוח בלי להגיש אותם. <Link href="/privacy#business-profile" target="_blank" rel="noopener" className="font-semibold underline">כיצד נשמרים פרטי העסק (בלשונית חדשה)</Link></p>
+      </details>
+      {pickerInput && <button type="button" className="draft-shortcut" disabled={busy || !!picker.selected}
+        onClick={picker.choose}><Icon name="open" width="19" height="19" />המשך מקובץ טיוטה</button>}
+    </div>
     {error ? <BusinessError error={error} /> : null}{notice ? <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 leading-7">{notice}</p> : null}
     {blocked ? <button type="button" className="button button-secondary" disabled={busy} onClick={refresh}>בדיקת המצב העדכני</button> : null}
     {latest ? <section className="space-y-3 rounded-xl border-2 border-sky-700 p-4"><h2 className="text-xl font-bold">הגרסה העדכנית שנשמרה</h2><BusinessSummary profile={latest} /><p>טעינת הגרסה הזו תחליף את השינויים שטרם נשמרו בטופס.</p><button type="button" className="button button-primary" onClick={() => adopt(latest)}>החלפת הטופס בגרסה העדכנית</button></section> : null}
@@ -144,7 +157,6 @@ function ProfileForm({ initialUser, initialCapabilities, initialProfile }: { ini
       {(!user.phoneVerified || !user.hasCurrentPolicyAcceptance || !capabilities.policyAcceptanceAvailable) ? <section className="rounded-xl border border-amber-300 bg-amber-50 p-5"><h2 className="text-xl font-bold">השלמת פרטי החשבון לפני שליחה</h2><p className="mt-2 leading-7">יש לאמת טלפון ולאשר את התנאים המעודכנים. הטופס יישאר כאן בזמן שתעברו לחשבון בלשונית חדשה.</p><div className="mt-4 flex flex-wrap gap-3"><Link href="/auth" target="_blank" rel="noopener noreferrer" className="button button-primary">אימות ואישור בחשבון (לשונית חדשה)</Link><button type="button" className="button button-secondary" disabled={busy} onClick={() => void run(async (signal) => { if (await checkAccount(signal)) setNotice("החשבון מוכן לשליחת הפרטים. הטופס שלכם נשמר."); })}>בדיקת החשבון מחדש</button></div></section> : null}
       <form className="space-y-5 rounded-xl border border-slate-200 bg-white p-5" onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <fieldset disabled={busy} className="space-y-5"><legend ref={heading} tabIndex={-1} className="mb-4 text-xl font-bold">{profile ? "עדכון פרטי העסק" : "יצירת פרופיל עסקי"}</legend>
-          <p className="text-sm leading-6 text-slate-700">פרטי העסק משמשים לבדיקה ידנית של הבקשה. אפשר להשתמש בחשבון כלקוח בלי להגיש אותם. <Link href="/privacy#business-profile" target="_blank" rel="noopener" className="font-semibold underline">כיצד נשמרים פרטי העסק (בלשונית חדשה)</Link></p>
           {([ ["name", "שם העסק", 120], ["registrationNumber", "מספר עוסק / ח.פ.", 9], ["registeredAddress", "כתובת העסק הרשומה", 300], ["representativeName", "שם הנציג המורשה", 120] ] as const).map(([field, label, max]) => <label key={field} className="field-label">{label}<input className="field-control" name={field} required minLength={field === "registrationNumber" ? 9 : 2} maxLength={field === "registrationNumber" ? 24 : max} inputMode={field === "registrationNumber" ? "numeric" : "text"} pattern={field === "registrationNumber" ? "[0-9]{9}" : undefined} dir={field === "registrationNumber" ? "ltr" : "auto"} value={draft[field]} onChange={(e) => {
             const value = field === "registrationNumber" ? e.target.value.replace(/[\s-]/g, "") : e.target.value;
             if (field === "registrationNumber" && !/^[0-9]{0,9}$/.test(value)) return;
@@ -156,11 +168,11 @@ function ProfileForm({ initialUser, initialCapabilities, initialProfile }: { ini
           <label className="flex min-h-11 items-start gap-3 leading-7"><input type="checkbox" className="mt-1.5 size-5 shrink-0" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} required />אני מורשה/ית לייצג את העסק ולאשר שהפרטים שנמסרו נכונים.</label>
           {profile?.status === "Verified" ? <div className="rounded-xl border border-amber-300 bg-amber-50 p-4"><p className="font-bold">שמירת שינויים תעביר את העסק לבדיקה חוזרת ותעצור את הגישה לקטלוג עד לאישור.</p><label className="mt-3 flex min-h-11 items-start gap-3 leading-7"><input type="checkbox" className="mt-1.5 size-5 shrink-0" checked={reverify} onChange={(e) => setReverify(e.target.checked)} required />אני מבין/ה ומאשר/ת את המעבר לבדיקה חוזרת.</label></div> : null}
           <button type="submit" className="button button-primary" disabled={busy || blocked || !user.phoneVerified || !user.hasCurrentPolicyAcceptance || !capabilities.policyAcceptanceAvailable}><Icon name="send" width="19" height="19" />{busy ? "בודקים ושומרים…" : profile?.status === "Rejected" ? "שליחה חוזרת לבדיקה" : "שליחת הפרופיל לבדיקה"}</button>
-          {!blocked && <DraftFileActions name="business" canDownload={dirty} disabled={busy}
+          {!blocked && <DraftFileActions name="business" picker={picker} canDownload={dirty} disabled={busy}
             serialize={() => profileFile(draft, areas)} restore={restore}
             description="הקובץ כולל פרטי עסק ונציג ואזורי שירות בלבד. שמרו אותו במכשיר פרטי, פתחו אותו כאן כשתחזרו ומחקו אותו כשאין בו צורך. הורדת טיוטה אינה שולחת את הפרופיל לבדיקה." />}
         </fieldset>
       </form>
     </>}
-  </div>;
+  </div></>;
 }

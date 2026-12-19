@@ -2,6 +2,8 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import CustomerRequestFlow from "./CustomerRequestFlow";
+import { makeFormState } from "./request-form-model";
+import { exportMoveDraft } from "./local-draft";
 import NewRequestPage from "@/app/request/new/page";
 import { MovelyApiError, type CurrentUser, type MoveRequestResponse, type MoveRequestType, type MoveRequestVersionResponse, type UpdateMoveRequestRequest } from "@/lib/movely-api";
 
@@ -585,8 +587,28 @@ test("WIZARD-014 Active request limit error is handled.", async () => {
 
 test("Anonymous visitors see local draft controls without an empty account history", async () => {
   await renderApp();
-  expect(screen.getByRole("checkbox", { name: /לשמור טיוטה בכרטיסייה הזאת/ })).toBeVisible();
+  expect(screen.getByRole("checkbox", { name: /לשמור טיוטה בכרטיסייה הזאת/ })).toBeDisabled();
   expect(screen.queryByRole("heading", { name: /המשך בקשה/i })).not.toBeInTheDocument();
+});
+
+test("a returning customer can open a guest file in a new form without writing to an account", async () => {
+  await renderApp({ user: makeUser(), drafts: [makeRequestResponse()] });
+  const form = makeFormState();
+  form.requestType = "ApartmentMove";
+  form.pickup.city = "Haifa";
+  const file = new File(["draft"], "guest.json", { type: "application/json" });
+  Object.defineProperty(file, "text", { value: async () => exportMoveDraft(form, 1) });
+  fireEvent.change(screen.getByLabelText("קובץ טיוטה"), { target: { files: [file] } });
+  expect(await screen.findByDisplayValue("Haifa")).toBeVisible();
+  expect(screen.queryByRole("checkbox", { name: /לשמור טיוטה בכרטיסייה הזאת/ })).not.toBeInTheDocument();
+  expect(apiMocks.createMoveRequest).not.toHaveBeenCalled();
+  expect(apiMocks.updateMoveRequest).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "שמירת טיוטה" }));
+  await waitFor(() => expect(apiMocks.updateMoveRequest).toHaveBeenCalledTimes(1));
+  expect(apiMocks.createMoveRequest).toHaveBeenCalledTimes(1);
+  expect(apiMocks.updateMoveRequest.mock.calls[0][1].pickup.city).toBe("Haifa");
+  await waitFor(() => expect(screen.queryByLabelText("קובץ טיוטה")).not.toBeInTheDocument());
+  expect(apiMocks.publishMoveRequest).not.toHaveBeenCalled();
 });
 
 test("WIZARD-015 Entry and resume headings remain available to account holders after a viewport change.", async () => {
@@ -836,6 +858,7 @@ test("Direct resume loads the exact owned draft without creating or autosaving a
   expect(screen.getByRole("status")).toHaveTextContent("טוענים את הטיוטה");
   expect(screen.queryByRole("button", { name: /^המשך$/ })).not.toBeInTheDocument();
   await screen.findByText("הטיוטה חודשה");
+  expect(screen.queryByLabelText("קובץ טיוטה")).not.toBeInTheDocument();
   expect(apiMocks.getMoveRequest).toHaveBeenCalledWith(resumeId, expect.any(AbortSignal));
   expect(apiMocks.getMyMoveRequests).not.toHaveBeenCalled();
   await openStep(user, /^איסוף ויעד$/);
