@@ -1,153 +1,63 @@
 # Movely
 
-Movely is a responsive moving-services marketplace for Israel. The product connects customers who need a move with verified moving companies that purchase access to an individual request before sending the customer a proposal. Checkout and proposal delivery are planned.
+Movely helps people in Israel plan an apartment move or a small delivery. The responsive web app is available in Hebrew (RTL) at `/`, Russian at `/ru` and English at `/en`. Visitors can describe the route, add items and prepare a copyable summary before signing in.
 
-The repository currently contains the approved product and architecture documentation, the phased implementation plan, and the Phase 0-2 application foundation.
+## What can go live
 
-## Current status
+The repository includes a single-server deployment and an isolated HTTPS test. The public experience is a preview. Registration and publication are restricted in production while terms and privacy are drafts. Support intake, live payments, contact delivery and booking are closed. The operator's official name, public privacy and recovery contact, provider setup and live acceptance checks remain outstanding.
 
-Implemented foundation:
+A registered mover must pass business verification and pay for the specific request before contacting the customer. Premium does not bypass the rule. Price, payment method and provider still need approval.
 
-- responsive Next.js web application scaffold
-- ASP.NET Core API scaffold
-- PostgreSQL-oriented Entity Framework Core data layer
-- Phase 2 identity/authentication foundation
-- backend auth/security regression tests
-- gated PostgreSQL integration test path for persistence-sensitive identity behavior
+- [Hosting, backups and launch checklist in Russian](docs/HOSTING_RU.md)
+- [Google sign-in](docs/GOOGLE_SIGN_IN_SETUP.md), [Facebook login and sharing](docs/FACEBOOK_RU.md), [optional SMS](docs/SMS_RU.md)
+- [Partner links and survey reporting](docs/REFERRAL_LINKS_RU.md)
+- [Legal release checklist](docs/LEGAL_RELEASE_CHECKLIST_RU.md) and [release checks](docs/CI_RELEASE_CHECKS.md)
 
-Not implemented yet:
+## Local development
 
-- MoveRequest creation and lifecycle
-- mover marketplace browsing
-- lead purchase and wallet logic
-- Premium offers
-- internal messaging
-- reviews
-- payments
+Use Node 24.15 or later within the 24.x series (CI uses the version in `apps/web/.nvmrc`), npm 11.21.1, .NET 10 and a dedicated PostgreSQL 17 development database. The guest form can be previewed with only the web app running.
 
-These later features must be implemented only when their approved implementation phase begins.
-
-Partner links, survey fields and reporting instructions are documented in the [referral guide](docs/REFERRAL_LINKS_RU.md).
-
-## Repository structure
-
-```text
-Movely_app/
-  apps/
-    api/
-      src/Movely.Api/          ASP.NET Core backend
-    web/                       Next.js frontend
-  docs/                        Product, architecture, security, API, and test docs
-  tests/
-    api/Movely.Api.Tests/      Backend automated tests
-  Movely.slnx                  .NET solution
-```
-
-Key documentation:
-
-- `docs/PRODUCT_SPEC.md` - approved product specification
-- `docs/ARCHITECTURE.md` - approved architecture specification
-- `docs/DATA_MODEL.md` - approved entity model decisions
-- `docs/API_DESIGN.md` - API boundaries and conventions
-- `docs/AUTH_AUTHORIZATION.md` - authentication and authorization model
-- `docs/SECURITY_ARCHITECTURE.md` - security/privacy rules
-- `docs/IMPLEMENTATION_PLAN.md` - phased delivery plan
-- `docs/TEST_STRATEGY.md` - testing strategy
-- `docs/PHASE_2_1_POSTGRESQL_TESTING.md` - PostgreSQL integration test instructions
-
-## Tech stack
-
-Frontend:
-
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS
-
-Backend:
-
-- ASP.NET Core
-- .NET 10
-- Entity Framework Core
-- PostgreSQL via Npgsql
-- xUnit test suite
-
-## Prerequisites
-
-- Node.js 22+
-- npm
-- .NET SDK 10.0
-- PostgreSQL for real database/integration testing
-
-## Install frontend dependencies
-
-```powershell
+```sh
 cd apps/web
-npm install
-```
-
-## Run the frontend
-
-```powershell
-cd apps/web
+npm ci
 npm run dev
 ```
 
-The frontend runs with the default Next.js development server.
+Visit [localhost on port 3000](http://localhost:3000). The editable UI is Hebrew. Update its source under `apps/web/src` and translation entries in `src/translations/part-*.json` together. The build generates the English and Russian copies. Keep generated copies and credentials out of Git.
 
-## Run the API
+For the API, configure `ConnectionStrings__MovelyDb` for the development database in a separate terminal. Run the following from the repository root with the .NET EF 10 CLI installed. The explicit port matches the web client's development default.
 
-```powershell
-cd apps/api/src/Movely.Api
-dotnet run
+```sh
+dotnet ef database update --project apps/api/src/Movely.Api
+dotnet run --project apps/api/src/Movely.Api --launch-profile http --urls http://localhost:5000
 ```
 
-The API uses the `MovelyDb` connection string. If no connection string is configured, the local development fallback is:
+## Verification
 
-```text
-Host=localhost;Port=5432;Database=movely_dev;Username=postgres;Password=postgres
-```
+Run the web checks from `apps/web`.
 
-## Build and test
-
-From the repository root:
-
-```powershell
-dotnet build .\Movely.slnx
-dotnet test .\Movely.slnx
-```
-
-Frontend production build:
-
-```powershell
-cd apps/web
+```sh
+npm audit --audit-level=high
+npm run lint
+npm test
 npm run build
+npm run build:sites
 ```
 
-## PostgreSQL integration tests
+With Chrome and a local web server running, use `npm run test:browser -- http://127.0.0.1:3000` to check all three languages. CI runs this check through Caddy against the containers. For the API, run from the root.
 
-Fast backend tests do not require PostgreSQL. Persistence-sensitive tests are separated with the `PostgreSqlIntegration` category.
-
-To run them, configure an admin-capable PostgreSQL connection string:
-
-```powershell
-$env:MOVELY_TEST_POSTGRES_CONNECTION_STRING = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres"
-dotnet test .\Movely.slnx --filter Category=PostgreSqlIntegration
+```sh
+dotnet test tests/api/Movely.Api.Tests/Movely.Api.Tests.csproj --filter "Category!=PostgreSqlIntegration"
 ```
 
-The integration fixture creates an isolated test database, applies migrations, truncates data between tests, and drops the database at the end of the suite.
+The [PostgreSQL test guide](docs/PHASE_2_1_POSTGRESQL_TESTING.md) explains the separate integration suite. Use an isolated test server with permission to create and drop test databases. The [release workflow](.github/workflows/release-checks.yml) builds and tests each push without deploying to a public host.
 
-## Phase discipline
+## Repository map
 
-Movely is being built in approved phases. Do not implement later-phase marketplace behavior before the relevant phase is approved.
-
-Current gate before Phase 3:
-
-- backend build passes
-- auth/security regression tests pass
-- frontend build passes
-- PostgreSQL integration tests are available but still need a real PostgreSQL runner to prove migrations and constraints against the production-compatible database provider
-
-## Git hygiene
-
-Keep generated build artifacts, local dependency folders, local database files, and machine-specific secrets out of Git. Environment-specific configuration belongs in local environment variables or ignored local files.
+| Path | Responsibility |
+| --- | --- |
+| `apps/web` | Next.js 16, React 19, local fonts, translations, request flow and aggregate referral tracking |
+| `apps/api/src/Movely.Api` | ASP.NET Core, EF Core, migrations and PostgreSQL-backed account, request and business modules |
+| `tests/api/Movely.Api.Tests` | API and relational integration tests |
+| `infra` | Docker images, Compose, Caddy, first-start setup and disposable HTTPS checks |
+| `docs` | [Product](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY_ARCHITECTURE.md), [API](docs/API_DESIGN.md) and release notes |

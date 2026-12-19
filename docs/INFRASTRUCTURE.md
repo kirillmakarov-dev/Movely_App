@@ -1,5 +1,7 @@
 # Movely Infrastructure
 
+For the implemented single-host deployment, use the [Compose runbook](HOSTING_RU.md) and [release checks](CI_RELEASE_CHECKS.md). The sections below describe the earlier managed-services proposal. The current stack uses Caddy, Next.js, ASP.NET Core, PostgreSQL and a separate persistent volume for referral counts.
+
 ## 1. MVP deployment shape
 
 Recommended deployment model:

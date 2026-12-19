@@ -36,6 +36,10 @@ Actions are pinned to verified commit SHAs, checkout does not persist credential
 Initial local limitation on 2026-10-29: Docker Desktop failed during Inference Manager initialization. No factory reset or data deletion was attempted. PostgreSQL execution is therefore to be verified through the isolated GitHub service container.
 
 
+## Verified release candidate
+
+[Run 50543718520](https://github.com/kirillmakarov-dev/Movely_App/actions/runs/50543718520) for `03d7b6f` passed 520 web tests, 535 API tests and 71 PostgreSQL tests. All 195 Chrome layout checks and all three guest flows passed against the isolated HTTPS stack. Provider sign-in and SMS delivery with live accounts still need staging verification.
+
 ## Historical run from the initial two-job workflow
 
 [Run 40886340053](https://github.com/kirillmakarov-dev/Movely_App/actions/runs/40886340053) completed successfully for source commit `6d72328c0ca4e45a0eb31474cbd5d7d9f6841b1a`: both jobs passed; 79 API tests and 16 PostgreSQL tests passed with zero skips, along with web audit/tests and both builds. The initial CI run exposed the relational insert cycle in draft creation; the successful run includes the transactional fix and its rollback regression test.
